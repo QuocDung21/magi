@@ -111,12 +111,12 @@ final class MultitouchBridge: @unchecked Sendable {
 
     private struct BatteryDeviceSnapshot: @unchecked Sendable {
         var key: UInt
-        var rawDevice: MTDeviceRef
+        var productName: String
     }
 
     private struct BatteryLevelUpdate: @unchecked Sendable {
         var key: UInt
-        var rawDevice: MTDeviceRef
+        var productName: String
         var batteryLevel: Int?
     }
 
@@ -237,9 +237,6 @@ final class MultitouchBridge: @unchecked Sendable {
             // Retain CFTypeRef while registered
             _ = Unmanaged<AnyObject>.fromOpaque(rawPtr).retain()
 
-            fnRegisterCallback(device, multitouchCFrameCallback, selfPtr)
-            fnDeviceStart(device, 0)
-
             let key = UInt(bitPattern: device)
             newEntries[key] = ActiveDeviceEntry(rawDevice: device, info: info)
             discoveredInfos.append(info)
@@ -248,6 +245,11 @@ final class MultitouchBridge: @unchecked Sendable {
         let finalEntries = newEntries
         lock.withLock { state in
             state = finalEntries
+        }
+
+        for (_, entry) in finalEntries {
+            fnRegisterCallback(entry.rawDevice, multitouchCFrameCallback, selfPtr)
+            fnDeviceStart(entry.rawDevice, 0)
         }
 
         onDevicesChanged?(discoveredInfos)
@@ -261,8 +263,8 @@ final class MultitouchBridge: @unchecked Sendable {
         }
 
         for (_, entry) in oldEntries {
-            fnUnregisterCallback?(entry.rawDevice, multitouchCFrameCallback)
             fnDeviceStop?(entry.rawDevice)
+            fnUnregisterCallback?(entry.rawDevice, multitouchCFrameCallback)
             Unmanaged<AnyObject>.fromOpaque(entry.rawDevice).release()
         }
     }
@@ -320,11 +322,9 @@ final class MultitouchBridge: @unchecked Sendable {
 
         var productName: String?
         var hasMouseHIDUsage = false
-        var batteryLevel: Int?
 
         if let service = fnDeviceGetService?(device), service != IO_OBJECT_NULL {
             let searchOptions = IOOptionBits(kIORegistryIterateRecursively | kIORegistryIterateParents)
-            batteryLevel = BatteryService.batteryPercent(for: service)
             if let prodCF = IORegistryEntrySearchCFProperty(
                 service,
                 kIOServicePlane,
@@ -368,6 +368,9 @@ final class MultitouchBridge: @unchecked Sendable {
         } else {
             resolvedName = "Magic Trackpad"
         }
+        let batteryLevel = isMagicMouse
+            ? BatteryService.batteryPercent(forProductName: resolvedName)
+            : nil
 
         return ConnectedTouchDevice(
             id: deviceID,
@@ -392,33 +395,25 @@ final class MultitouchBridge: @unchecked Sendable {
     }
 
     private func refreshBatteryLevels() {
-        guard let fnDeviceGetService else { return }
-
         let candidates = lock.withLock { state -> [BatteryDeviceSnapshot] in
             state.compactMap { key, entry -> BatteryDeviceSnapshot? in
                 guard entry.info.isMagicMouse else { return nil }
-                _ = Unmanaged<AnyObject>.fromOpaque(entry.rawDevice).retain()
-                return BatteryDeviceSnapshot(key: key, rawDevice: entry.rawDevice)
-            }
-        }
-        defer {
-            for candidate in candidates {
-                Unmanaged<AnyObject>.fromOpaque(candidate.rawDevice).release()
+                return BatteryDeviceSnapshot(key: key, productName: entry.info.name)
             }
         }
 
         let levels = candidates.map { candidate in
             BatteryLevelUpdate(
                 key: candidate.key,
-                rawDevice: candidate.rawDevice,
-                batteryLevel: BatteryService.batteryPercent(for: fnDeviceGetService(candidate.rawDevice))
+                productName: candidate.productName,
+                batteryLevel: BatteryService.batteryPercent(forProductName: candidate.productName)
             )
         }
 
         let (devices, didChange) = lock.withLock { state -> ([ConnectedTouchDevice], Bool) in
             var didChange = false
             for level in levels {
-                guard var entry = state[level.key], entry.rawDevice == level.rawDevice,
+                guard var entry = state[level.key], entry.info.name == level.productName,
                       entry.info.batteryLevel != level.batteryLevel
                 else {
                     continue

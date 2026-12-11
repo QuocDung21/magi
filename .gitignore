@@ -1,0 +1,9 @@
+.DS_Store
+*.profraw
+build/
+dist/
+DerivedData/
+*.xcresult
+*.xcuserdata/
+Magi.xcodeproj/xcuserdata/
+Magi.xcodeproj/project.xcworkspace/xcuserdata/

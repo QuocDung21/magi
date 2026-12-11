@@ -3,19 +3,227 @@ import Foundation
 import XCTest
 
 final class ZoomClickConflictTests: XCTestCase {
+    @MainActor
+    func testTwoFingerHoldStartsAndReleaseEndsLeftDrag() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        let executor = MockActionExecutor()
+        var cursor = CGPoint(x: 400, y: 400)
+        let engine = GestureEngine(
+            settings: settings,
+            actionExecutor: executor,
+            cursorLocationProvider: { cursor }
+        )
+        var time: Double = 100.0
+        let dt = 1.0 / 120.0
+        let contacts = [
+            TouchStreamFixture.touch(id: 1, x: 0.40, y: 0.55, size: 0.75),
+            TouchStreamFixture.touch(id: 2, x: 0.60, y: 0.55, size: 0.75)
+        ]
+
+        // Rest 2 fingers stationary for > 0.28s (must not fire before mouse moves)
+        for _ in 0..<40 {
+            engine.simulateTouchFrame(
+                device: TouchStreamFixture.magicMouseDevice,
+                touches: contacts,
+                timestamp: time
+            )
+            time += dt
+        }
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 0)
+
+        // Move the mouse while still holding 2 stationary fingers -> starts left-button drag
+        cursor = CGPoint(x: 408, y: 400)
+        engine.simulateTouchFrame(
+            device: TouchStreamFixture.magicMouseDevice,
+            touches: contacts,
+            timestamp: time
+        )
+        time += dt
+
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragEnd), 0)
+
+        engine.simulateTouchFrame(
+            device: TouchStreamFixture.magicMouseDevice,
+            touches: [],
+            timestamp: time
+        )
+
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragEnd), 1)
+    }
+
+    @MainActor
+    func testTwoFingerRestWithoutCursorMoveDoesNotTriggerLeftDrag() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        let executor = MockActionExecutor()
+        let engine = GestureEngine(
+            settings: settings,
+            actionExecutor: executor,
+            cursorLocationProvider: { CGPoint(x: 300, y: 300) }
+        )
+        var time: Double = 10.0
+        let dt = 1.0 / 120.0
+        let contacts = [
+            TouchStreamFixture.touch(id: 1, x: 0.40, y: 0.55, size: 0.75),
+            TouchStreamFixture.touch(id: 2, x: 0.60, y: 0.55, size: 0.75)
+        ]
+
+        for _ in 0..<60 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: contacts, timestamp: time)
+            time += dt
+        }
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [], timestamp: time)
+
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 0)
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragEnd), 0)
+    }
+
+    @MainActor
+    func testLiftingOneFingerImmediatelyEndsTwoFingerLeftDrag() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        let executor = MockActionExecutor()
+        var cursor = CGPoint(x: 500, y: 500)
+        let engine = GestureEngine(
+            settings: settings,
+            actionExecutor: executor,
+            cursorLocationProvider: { cursor }
+        )
+        var time: Double = 20.0
+        let dt = 1.0 / 120.0
+        let twoContacts = [
+            TouchStreamFixture.touch(id: 1, x: 0.40, y: 0.55, size: 0.75),
+            TouchStreamFixture.touch(id: 2, x: 0.60, y: 0.55, size: 0.75)
+        ]
+
+        for _ in 0..<40 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
+            time += dt
+        }
+        cursor = CGPoint(x: 510, y: 500)
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
+        time += dt
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
+
+        // Lift 1 finger (2 -> 1): drag must end immediately without waiting for empty surface
+        engine.simulateTouchFrame(
+            device: TouchStreamFixture.magicMouseDevice,
+            touches: [twoContacts[0]],
+            timestamp: time
+        )
+        time += dt
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragEnd), 1)
+
+        // Lift remaining finger: must not emit duplicate end or stray tap
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [], timestamp: time)
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragEnd), 1)
+        XCTAssertEqual(executor.count(for: .tapLeftClick), 0)
+    }
+
+    @MainActor
+    func testDisablingOrStoppingReleasesActiveTwoFingerLeftDrag() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        let executor = MockActionExecutor()
+        var cursor = CGPoint(x: 200, y: 200)
+        let engine = GestureEngine(
+            settings: settings,
+            actionExecutor: executor,
+            cursorLocationProvider: { cursor }
+        )
+        var time: Double = 30.0
+        let dt = 1.0 / 120.0
+        let twoContacts = [
+            TouchStreamFixture.touch(id: 1, x: 0.40, y: 0.55, size: 0.75),
+            TouchStreamFixture.touch(id: 2, x: 0.60, y: 0.55, size: 0.75)
+        ]
+
+        for _ in 0..<40 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
+            time += dt
+        }
+        cursor = CGPoint(x: 210, y: 200)
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
+        time += dt
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
+
+        // Stop engine mid-drag -> must release left button
+        engine.stop()
+        XCTAssertEqual(executor.count(for: .twoFingerLeftDragEnd), 1)
+    }
+
+    @MainActor
+    func testTwoFingerScrollSuppressionBlocksMagicMouseTwoFingerOnly() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        settings.allowTrackpadForTesting = true
+        let executor = MockActionExecutor()
+        let engine = GestureEngine(settings: settings, actionExecutor: executor)
+
+        // 1 finger on Magic Mouse -> allow native 1-finger scrolling
+        engine.simulateTouchFrame(
+            device: TouchStreamFixture.magicMouseDevice,
+            touches: [TouchStreamFixture.touch(id: 1, x: 0.50, y: 0.55)],
+            timestamp: 1.0
+        )
+        XCTAssertFalse(engine.simulateShouldSuppressScrollWheelForTesting())
+
+        // 2 fingers on Magic Mouse -> suppress macOS 2-finger scrolling
+        engine.simulateTouchFrame(
+            device: TouchStreamFixture.magicMouseDevice,
+            touches: [
+                TouchStreamFixture.touch(id: 1, x: 0.40, y: 0.55),
+                TouchStreamFixture.touch(id: 2, x: 0.60, y: 0.55)
+            ],
+            timestamp: 1.05
+        )
+        XCTAssertTrue(engine.simulateShouldSuppressScrollWheelForTesting())
+
+        // Disabled Magi -> never suppress scrolling
+        settings.isEnabled = false
+        XCTAssertFalse(engine.simulateShouldSuppressScrollWheelForTesting())
+        settings.isEnabled = true
+
+        // Lift fingers off Magic Mouse before switching to built-in trackpad
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [], timestamp: 1.08)
+
+        // 2 fingers on built-in trackpad -> never block trackpad scrolling
+        let builtInTrackpad = ConnectedTouchDevice(
+            id: 99,
+            name: "Trackpad tích hợp",
+            isMagicMouse: false,
+            isBuiltIn: true,
+            familyID: 108
+        )
+        engine.simulateTouchFrame(
+            device: builtInTrackpad,
+            touches: [
+                TouchStreamFixture.touch(id: 1, x: 0.40, y: 0.55),
+                TouchStreamFixture.touch(id: 2, x: 0.60, y: 0.55)
+            ],
+            timestamp: 1.10
+        )
+        XCTAssertFalse(engine.simulateShouldSuppressScrollWheelForTesting())
+    }
+
 
     @MainActor
     func testSingleFingerSideClickUsesTouchZoneForLeftAndRightClick() {
         let (settings, suite) = makeIsolatedSettings()
         defer { cleanupIsolatedDefaults(suiteName: suite) }
         settings.singleFingerSideClick = true
+        XCTAssertFalse(settings.singleFingerTapToClick)
 
         let executor = MockActionExecutor()
         let engine = GestureEngine(settings: settings, actionExecutor: executor)
         var time: Double = 5.0
         let dt = 1.0 / 120.0
 
-        for x: Float in [0.25, 0.75] {
+        // x = 0.52 is still in the ergonomic left zone (< 0.56); x = 0.75 is right zone
+        for x: Float in [0.52, 0.75] {
             for _ in 0..<8 {
                 let contact = TouchStreamFixture.touch(id: 1, x: x, y: 0.55)
                 engine.simulateTouchFrame(
@@ -29,8 +237,142 @@ final class ZoomClickConflictTests: XCTestCase {
             time += 0.04
         }
 
-        XCTAssertEqual(executor.count(for: .tapLeftClick), 1)
-        XCTAssertEqual(executor.count(for: .tapRightClick), 1)
+        // Tail/palm graze (y < 0.22) must be rejected
+        for _ in 0..<8 {
+            let tailContact = TouchStreamFixture.touch(id: 1, x: 0.75, y: 0.15)
+            engine.simulateTouchFrame(
+                device: TouchStreamFixture.magicMouseDevice,
+                touches: [tailContact],
+                timestamp: time
+            )
+            time += dt
+        }
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [], timestamp: time)
+
+        XCTAssertEqual(executor.count(for: .sideClickLeft), 1)
+        XCTAssertEqual(executor.count(for: .sideClickRight), 1)
+    }
+
+    @MainActor
+    func testSideClickSupportsRestingFingerTapWithoutStrayReleaseClick() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        settings.singleFingerSideClick = true
+
+        let executor = MockActionExecutor()
+        let engine = GestureEngine(settings: settings, actionExecutor: executor)
+        var time: Double = 50.0
+        let dt = 1.0 / 120.0
+
+        let restingIndex = TouchStreamFixture.touch(id: 1, x: 0.30, y: 0.55)
+        let tappingMiddle = TouchStreamFixture.touch(id: 2, x: 0.75, y: 0.55)
+
+        // Rest index finger on left side
+        for _ in 0..<10 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingIndex], timestamp: time)
+            time += dt
+        }
+
+        // Tap middle finger on right side while index stays resting (1 -> 2 -> 1)
+        for _ in 0..<6 {
+            engine.simulateTouchFrame(
+                device: TouchStreamFixture.magicMouseDevice,
+                touches: [restingIndex, tappingMiddle],
+                timestamp: time
+            )
+            time += dt
+        }
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingIndex], timestamp: time)
+        time += dt
+
+        XCTAssertEqual(executor.count(for: .sideClickRight), 1)
+        XCTAssertEqual(executor.count(for: .sideClickLeft), 0)
+
+        // Lift resting index finger afterwards -> must NOT fire a stray left click
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [], timestamp: time)
+        XCTAssertEqual(executor.count(for: .sideClickRight), 1)
+        XCTAssertEqual(executor.count(for: .sideClickLeft), 0)
+    }
+
+    @MainActor
+    func testSideClickSupportsRapidRestingDoubleTapCustomSplitAndHighSpeedJitter() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        settings.singleFingerSideClick = true
+        settings.sideClickSplit = .wideLeft62
+        settings.setMagicMouseCursorSpeed(6.0)
+        settings.setMagicMouseCursorSpeedEnabled(true)
+
+        let executor = MockActionExecutor()
+        var cursor = CGPoint(x: 400, y: 400)
+        let engine = GestureEngine(
+            settings: settings,
+            actionExecutor: executor,
+            cursorLocationProvider: { cursor }
+        )
+        var time: Double = 60.0
+        let dt = 1.0 / 120.0
+
+        let restingMiddle = TouchStreamFixture.touch(id: 1, x: 0.78, y: 0.55)
+        let tappingIndex = TouchStreamFixture.touch(id: 2, x: 0.59, y: 0.55) // left under 62/38 split
+
+        for _ in 0..<8 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle], timestamp: time)
+            time += dt
+        }
+
+        // First rapid tap with 22pt micro-jitter (allowed at 6.0 speed)
+        for _ in 0..<5 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle, tappingIndex], timestamp: time)
+            time += dt
+        }
+        cursor = CGPoint(x: 422, y: 400)
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle], timestamp: time)
+
+        // 50ms gap then second rapid tap -> must still register double-tap!
+        time += 0.05
+        for _ in 0..<5 {
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle, tappingIndex], timestamp: time)
+            time += dt
+        }
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle], timestamp: time)
+
+        XCTAssertEqual(executor.count(for: .sideClickLeft), 2)
+        XCTAssertEqual(executor.count(for: .sideClickRight), 0)
+    }
+
+    @MainActor
+    func testSingleFingerTapModesAreMutuallyExclusiveAndGroupStateIncludesSideClick() {
+        let (settings, suite) = makeIsolatedSettings()
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+
+        settings.singleFingerSideClick = true
+        XCTAssertFalse(settings.singleFingerTapToClick)
+        XCTAssertTrue(settings.isTapToClickGroupEnabled)
+
+        settings.singleFingerTapToClick = true
+        XCTAssertFalse(settings.singleFingerSideClick)
+
+        settings.singleFingerSideClick = true
+        settings.isTapToClickGroupEnabled = false
+        XCTAssertFalse(settings.singleFingerTapToClick)
+        XCTAssertFalse(settings.singleFingerSideClick)
+        XCTAssertFalse(settings.twoFingerTapRightClick)
+    }
+
+    @MainActor
+    func testConflictingPersistedSingleFingerModesRestoreWithSideClickOnly() {
+        let suite = "com.sasuke.MagiTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { cleanupIsolatedDefaults(suiteName: suite) }
+        defaults.set(true, forKey: "singleFingerTapToClick")
+        defaults.set(true, forKey: "singleFingerSideClick")
+
+        let settings = GestureSettings(defaults: defaults)
+
+        XCTAssertFalse(settings.singleFingerTapToClick)
+        XCTAssertTrue(settings.singleFingerSideClick)
+        XCTAssertFalse(defaults.bool(forKey: "singleFingerTapToClick"))
     }
 
     // 1. Resting one finger while moving/pressing the other finger to click MUST NOT trigger Zoom

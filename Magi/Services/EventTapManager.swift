@@ -3,6 +3,7 @@ import ApplicationServices
 import CoreFoundation
 import CoreGraphics
 import Foundation
+import os
 
 private let cgEventTapCallback: CGEventTapCallBack = { proxy, type, event, userInfo in
     guard let userInfo else {
@@ -19,9 +20,11 @@ final class EventTapManager: @unchecked Sendable {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var isRemappingToMiddleButton: Bool = false
+    private let twoFingerLeftDragLock = OSAllocatedUnfairLock(initialState: false)
 
     var shouldRemapPhysicalClickToMiddle: (@Sendable () -> RecognizedGesture?)?
     var shouldSuppressNativeSmartZoom: (@Sendable () -> Bool)?
+    var shouldSuppressScrollWheel: (@Sendable () -> Bool)?
     var onPhysicalClickDetected: (@Sendable () -> Void)?
     var onPhysicalButtonStateChanged: (@Sendable (_ isPressed: Bool) -> Void)?
     var onPhysicalMiddleClickTriggered: (@Sendable (RecognizedGesture) -> Void)?
@@ -33,6 +36,18 @@ final class EventTapManager: @unchecked Sendable {
 
     deinit {
         stop()
+    }
+
+    var isTwoFingerLeftDragActive: Bool {
+        twoFingerLeftDragLock.withLock { $0 }
+    }
+
+    func beginTwoFingerLeftDrag() {
+        twoFingerLeftDragLock.withLock { $0 = true }
+    }
+
+    func endTwoFingerLeftDrag() {
+        twoFingerLeftDragLock.withLock { $0 = false }
     }
 
     static func isAccessibilityTrusted() -> Bool {
@@ -64,6 +79,8 @@ final class EventTapManager: @unchecked Sendable {
         }
 
         let maskTypes: [CGEventType] = [
+            .mouseMoved,
+            .scrollWheel,
             .leftMouseDown,
             .leftMouseUp,
             .leftMouseDragged,
@@ -110,6 +127,7 @@ final class EventTapManager: @unchecked Sendable {
 
     func stop() {
         isRemappingToMiddleButton = false
+        twoFingerLeftDragLock.withLock { $0 = false }
         if let eventTap {
             CGEvent.tapEnable(tap: eventTap, enable: false)
             CFMachPortInvalidate(eventTap)
@@ -131,6 +149,7 @@ final class EventTapManager: @unchecked Sendable {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
             }
             isRemappingToMiddleButton = false
+            twoFingerLeftDragLock.withLock { $0 = false }
             return Unmanaged.passUnretained(event)
         }
 
@@ -155,7 +174,28 @@ final class EventTapManager: @unchecked Sendable {
         }
 
         switch type {
+        case .mouseMoved:
+            if twoFingerLeftDragLock.withLock({ $0 }) {
+                if let cleanDrag = makeCleanLeftDragEvent(from: event) {
+                    return Unmanaged.passRetained(cleanDrag)
+                }
+                event.type = .leftMouseDragged
+                event.setIntegerValueField(.mouseEventButtonNumber, value: 0)
+            }
+
+        case .scrollWheel:
+            if shouldSuppressScrollWheel?() == true {
+                return nil
+            }
+
         case .leftMouseDown, .rightMouseDown:
+            if twoFingerLeftDragLock.withLock({ active -> Bool in
+                let wasActive = active
+                active = false
+                return wasActive
+            }) {
+                // Physical click interrupts any active 2-finger drag cleanly
+            }
             onPhysicalClickDetected?()
             onPhysicalButtonStateChanged?(true)
             if let remappedGesture = shouldRemapPhysicalClickToMiddle?() {
@@ -217,5 +257,25 @@ final class EventTapManager: @unchecked Sendable {
         }
         middle.setIntegerValueField(.eventSourceUserData, value: ActionExecutor.synthesizedEventTag)
         return middle
+    }
+
+    private func makeCleanLeftDragEvent(from original: CGEvent) -> CGEvent? {
+        let source = CGEventSource(stateID: .hidSystemState)
+        guard let drag = CGEvent(
+            mouseEventSource: source,
+            mouseType: .leftMouseDragged,
+            mouseCursorPosition: original.location,
+            mouseButton: .left
+        ) else {
+            return nil
+        }
+
+        drag.flags = original.flags
+        drag.setIntegerValueField(.mouseEventClickState, value: 1)
+        drag.setIntegerValueField(.mouseEventButtonNumber, value: 0)
+        drag.setIntegerValueField(.mouseEventDeltaX, value: original.getIntegerValueField(.mouseEventDeltaX))
+        drag.setIntegerValueField(.mouseEventDeltaY, value: original.getIntegerValueField(.mouseEventDeltaY))
+        drag.setIntegerValueField(.eventSourceUserData, value: ActionExecutor.synthesizedEventTag)
+        return drag
     }
 }

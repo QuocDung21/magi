@@ -13,10 +13,14 @@ final class MemoryLeakTests: XCTestCase {
 
         settings.allowTrackpadForTesting = true
         settings.singleFingerSideClick = true
+        settings.gesturePreviewEnabled = false
+        settings.twoFingerLeftDrag = false
         settings.restoreRecommendedDefaults()
 
         XCTAssertFalse(settings.allowTrackpadForTesting)
         XCTAssertFalse(settings.singleFingerSideClick)
+        XCTAssertTrue(settings.gesturePreviewEnabled)
+        XCTAssertTrue(settings.twoFingerLeftDrag)
     }
 
     @MainActor

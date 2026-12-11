@@ -4,6 +4,7 @@ import SwiftUI
 struct MenuBarView: View {
     @ObservedObject var settings: GestureSettings
     @ObservedObject var engine: GestureEngine
+    @ObservedObject var siblingMonitor: SiblingInstanceMonitor
     let onOpenSettings: () -> Void
 
     var body: some View {
@@ -20,11 +21,26 @@ struct MenuBarView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Magi")
-                        .font(.headline)
+                    HStack(spacing: 6) {
+                        Text("Magi")
+                            .font(.headline)
+                        if let badge = AppEnvironment.current.badgeTitle {
+                            Text(badge)
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.orange)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(Color.orange.opacity(0.16)))
+                        }
+                        if !engine.connectedMagicMice.isEmpty {
+                            BatteryBadgeView(level: engine.magicMouseBatteryLevel)
+                        }
+                    }
                     Text(statusSubtitle)
                         .font(.caption)
                         .foregroundStyle(statusColor)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                 }
 
                 Spacer()
@@ -34,14 +50,44 @@ struct MenuBarView: View {
                     .labelsHidden()
             }
 
-            // Accessibility Warning Banner
-            if !engine.isAccessibilityGranted {
+            // Sibling Dev/Release Conflict Warning
+            if siblingMonitor.isSiblingRunning {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Cần cấp quyền Trợ năng (Accessibility)", systemImage: "exclamationmark.shield.fill")
+                    Label("Đang chạy song song với \(siblingMonitor.siblingDisplayName)", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.orange)
 
-                    Text("Magi cần quyền Trợ năng để gửi Middle Click, phím tắt và chuyển Desktop.")
+                    Text("Chạy cùng lúc bản Dev và Release có thể gây nhân đôi thao tác chuột.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Button {
+                        siblingMonitor.terminateSibling()
+                    } label: {
+                        Text("Thoát \(siblingMonitor.siblingDisplayName)")
+                            .font(.caption.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                    .controlSize(.small)
+                }
+                .padding(10)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.orange.opacity(0.10))
+                )
+            }
+
+            // Accessibility Warning Banner
+            if !engine.isAccessibilityGranted {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Cần cấp quyền Trợ năng", systemImage: "exclamationmark.shield.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.orange)
+
+                    Text("Magi cần quyền Trợ năng để gửi thao tác nhấp giữa và phím tắt điều hướng.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -49,7 +95,7 @@ struct MenuBarView: View {
                     Button {
                         engine.requestAccessibility()
                     } label: {
-                        Text("Cấp quyền ngay…")
+                        Text("Mở cài đặt Trợ năng…")
                             .font(.caption.weight(.medium))
                             .frame(maxWidth: .infinity)
                     }
@@ -69,29 +115,29 @@ struct MenuBarView: View {
             VStack(spacing: 8) {
                 QuickCategoryToggleRow(
                     icon: "computermouse.fill",
-                    title: "Middle Click",
+                    title: "Nhấp giữa",
                     subtitle: "Chạm hoặc bấm 3 ngón",
                     isOn: $settings.isMiddleClickGroupEnabled
                 )
 
                 QuickCategoryToggleRow(
                     icon: "hand.tap.fill",
-                    title: "Tap-to-Click",
-                    subtitle: "Chạm nhẹ 1–2 ngón để click",
+                    title: "Chạm để nhấp",
+                    subtitle: "Chạm 1–2 ngón để nhấp",
                     isOn: $settings.isTapToClickGroupEnabled
                 )
 
                 QuickCategoryToggleRow(
                     icon: "hand.draw.fill",
                     title: "Vuốt nhiều ngón",
-                    subtitle: "Desktop, Mission Control, Điều hướng",
+                    subtitle: "Desktop, Mission Control, điều hướng",
                     isOn: $settings.isSwipeGroupEnabled
                 )
 
                 QuickCategoryToggleRow(
                     icon: "arrow.up.left.and.arrow.down.right",
-                    title: "Chụm & Mở ngón",
-                    subtitle: "Zoom trang, Mở Apps, Hiện Desktop",
+                    title: "Chụm và mở ngón",
+                    subtitle: "Thu phóng, Launchpad, Hiện Desktop",
                     isOn: $settings.isPinchGroupEnabled
                 )
             }
@@ -104,7 +150,7 @@ struct MenuBarView: View {
                     Image(systemName: last.gesture.symbolName)
                         .font(.caption)
                         .foregroundStyle(Color.accentColor)
-                    Text(last.gesture.rawValue)
+                    Text(LocalizedStringKey(last.gesture.rawValue))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -119,7 +165,7 @@ struct MenuBarView: View {
                 Button {
                     onOpenSettings()
                 } label: {
-                    Label("Cài đặt & Thử nghiệm…", systemImage: "slider.horizontal.3")
+                    Label("Cài đặt…", systemImage: "slider.horizontal.3")
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -129,7 +175,7 @@ struct MenuBarView: View {
                 Button(role: .destructive) {
                     NSApplication.shared.terminate(nil)
                 } label: {
-                    Text("Thoát")
+                    Text("Thoát Magi")
                 }
                 .buttonStyle(.plain)
                 .font(.caption)
@@ -140,7 +186,7 @@ struct MenuBarView: View {
         .frame(width: 310)
     }
 
-    private var statusSubtitle: String {
+    private var statusSubtitle: LocalizedStringKey {
         if !settings.isEnabled {
             return "Đang tạm dừng"
         }
@@ -151,7 +197,7 @@ struct MenuBarView: View {
             return "Đã kết nối \(mouse.name)"
         }
         if settings.allowTrackpadForTesting && !engine.connectedDevices.isEmpty {
-            return "Chế độ thử nghiệm Trackpad"
+            return "Đang thử nghiệm với trackpad"
         }
         return "Chưa tìm thấy Magic Mouse"
     }
@@ -166,8 +212,8 @@ struct MenuBarView: View {
 
 private struct QuickCategoryToggleRow: View {
     let icon: String
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     @Binding var isOn: Bool
 
     var body: some View {
@@ -194,3 +240,16 @@ private struct QuickCategoryToggleRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("MenuBarView") {
+    let settings = GestureSettings()
+    MenuBarView(
+        settings: settings,
+        engine: GestureEngine(settings: settings),
+        siblingMonitor: SiblingInstanceMonitor(),
+        onOpenSettings: {}
+    )
+    .frame(width: 310)
+}
+#endif

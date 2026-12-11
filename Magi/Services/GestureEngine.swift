@@ -12,6 +12,12 @@ struct GestureLogEntry: Identifiable, Sendable {
 }
 
 @MainActor
+final class TouchVisualizerModel: ObservableObject {
+    @Published var liveTouches: [TouchPointSnapshot] = []
+    @Published var activeDeviceName: String?
+}
+
+@MainActor
 final class GestureEngine: ObservableObject {
     nonisolated static let maxHistoryEntries = 8
     nonisolated static let maxTrackedFingerSlots = 16
@@ -21,18 +27,32 @@ final class GestureEngine: ObservableObject {
     nonisolated static let postGestureTapLockoutSeconds: Double = 0.42
 
     let settings: GestureSettings
+    /// Isolated ObservableObject for 35 FPS touch frames so SettingsView never re-diffs on every touch frame.
+    let visualizerModel = TouchVisualizerModel()
 
     @Published var isAccessibilityGranted: Bool = false
     @Published var isEventTapRunning: Bool = false
     @Published var isMultitouchAvailable: Bool = false
     @Published var connectedDevices: [ConnectedTouchDevice] = []
-    @Published var liveTouches: [TouchPointSnapshot] = []
-    @Published var activeDeviceName: String?
     @Published var lastRecognizedGesture: GestureLogEntry?
     @Published var recentGestures: [GestureLogEntry] = []
 
+    var liveTouches: [TouchPointSnapshot] {
+        get { visualizerModel.liveTouches }
+        set { visualizerModel.liveTouches = newValue }
+    }
+
+    var activeDeviceName: String? {
+        get { visualizerModel.activeDeviceName }
+        set { visualizerModel.activeDeviceName = newValue }
+    }
+
     var connectedMagicMice: [ConnectedTouchDevice] {
         connectedDevices.filter(\.isMagicMouse)
+    }
+
+    var magicMouseBatteryLevel: Int? {
+        connectedMagicMice.first?.batteryLevel
     }
 
     var hasActiveTargetDevice: Bool {
@@ -41,10 +61,26 @@ final class GestureEngine: ObservableObject {
         return false
     }
 
+    /// Only publish 35 FPS live touch frames to SwiftUI when the Settings visualizer is visible.
+    /// Keeps background GPU/MainActor redraws at 0% during normal use.
+    var isVisualizerVisible: Bool {
+        get { stateLock.withLock { $0.isVisualizerVisible } }
+        set {
+            stateLock.withLock { $0.isVisualizerVisible = newValue }
+            if !newValue && !liveTouches.isEmpty {
+                liveTouches = []
+            }
+        }
+    }
+
     private let multitouchBridge = MultitouchBridge()
     private let eventTapManager = EventTapManager()
     private let actionExecutor: any GestureActionPerforming
     private let cursorLocationProvider: @Sendable () -> CGPoint
+
+    // Ergonomic L/R touch-zone thresholds for Magic Mouse
+    nonisolated static let sideClickRightThresholdX: Float = 0.56
+    nonisolated static let sideClickMinValidY: Float = 0.22
 
     private struct RecognizerState: Sendable {
         var currentContacts: [TouchPointSnapshot] = []
@@ -59,8 +95,9 @@ final class GestureEngine: ObservableObject {
         var tapSuppressUntil: Double = 0
         var lastSingleFingerTapTime: Double = -10
 
-        // Touch session (0 -> N -> 0)
+        // Touch session (0 -> N -> 0) scoped to a single device ID
         var inSession: Bool = false
+        var activeSessionDeviceID: UInt64?
         var sessionStartTime: Double = 0
         var sessionStartCursor: CGPoint = .zero
         var peakFingerCount: Int = 0
@@ -95,8 +132,26 @@ final class GestureEngine: ObservableObject {
         var consecutivePinchFrames: Int = 0
         var lastTwoFingerSpread: Float = 0
         var pinchDirectionSign: Int = 0
+        var twoFingerLeftDragActive: Bool = false
+        var twoFingerHoldStartTime: Double?
+        var twoFingerHoldAnchorCursor: CGPoint?
+        var activeDeviceIsMagicMouse: Bool = false
+        var lastMultiFingerMagicMouseWallTime: TimeInterval = 0
+
+        // Resting-finger side-click tap tracking (1 -> 2 -> 1)
+        var restingTapCandidateID: Int32?
+        var restingTapBaseID: Int32?
+        var restingTapStartTime: Double = 0
+        var restingTapStartPos: (x: Float, y: Float) = (0, 0)
+        var restingTapBaseStartPos: (x: Float, y: Float) = (0, 0)
+        var restingTapMaxDisp: Float = 0
+        var restingTapStartCursor: CGPoint = .zero
+        var didTriggerRestingTap: Bool = false
 
         // UI throttling & single-flight MainActor flush coalescing
+        var isVisualizerVisible: Bool = false
+        var connectedDeviceCount: Int = 0
+        var isEventTapRunning: Bool = false
         var lastUIPushWallTime: TimeInterval = 0
         var lastPublishedWasEmpty: Bool = true
         var isUIFlushScheduled: Bool = false
@@ -135,7 +190,8 @@ final class GestureEngine: ObservableObject {
         permissionPollTask?.cancel()
         permissionPollTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1.5))
+                let interval: Double = (self?.isAccessibilityGranted == true && self?.isEventTapRunning == true) ? 5.0 : 1.5
+                try? await Task.sleep(for: .seconds(interval))
                 guard !Task.isCancelled else { break }
                 self?.refreshPermissionsAndEventTap()
             }
@@ -145,6 +201,17 @@ final class GestureEngine: ObservableObject {
     func stop() {
         permissionPollTask?.cancel()
         permissionPollTask = nil
+        let shouldReleaseLeftDrag = stateLock.withLock { state -> Bool in
+            guard state.twoFingerLeftDragActive else { return false }
+            state.twoFingerLeftDragActive = false
+            state.twoFingerHoldStartTime = nil
+            state.twoFingerHoldAnchorCursor = nil
+            return true
+        }
+        eventTapManager.endTwoFingerLeftDrag()
+        if shouldReleaseLeftDrag {
+            actionExecutor.perform(.twoFingerLeftDragEnd)
+        }
         multitouchBridge.stop()
         eventTapManager.stop()
         isEventTapRunning = false
@@ -185,9 +252,25 @@ final class GestureEngine: ObservableObject {
         shouldSuppressSmartZoom()
     }
 
+    nonisolated func simulateShouldSuppressScrollWheelForTesting() -> Bool {
+        shouldSuppressScrollWheel()
+    }
+
     nonisolated func trackedSlotCountsForTesting() -> (initialCount: Int, anchorCount: Int, currentContactsCount: Int) {
         stateLock.withLock { state in
             (state.initialPositions.count, state.anchorPositions.count, state.currentContacts.count)
+        }
+    }
+
+    nonisolated func diagnosticContext() -> ResourceMonitor.DiagnosticContext {
+        let trusted = EventTapManager.isAccessibilityTrusted()
+        return stateLock.withLock { state in
+            ResourceMonitor.DiagnosticContext(
+                settingsWindowOpen: state.isVisualizerVisible,
+                connectedDeviceCount: state.connectedDeviceCount,
+                isEventTapRunning: state.isEventTapRunning,
+                isAccessibilityGranted: trusted
+            )
         }
     }
 
@@ -205,6 +288,8 @@ final class GestureEngine: ObservableObject {
             }
             isEventTapRunning = false
         }
+        let running = isEventTapRunning
+        stateLock.withLock { $0.isEventTapRunning = running }
     }
 
     private func wireCallbacks() {
@@ -216,9 +301,7 @@ final class GestureEngine: ObservableObject {
         }
 
         multitouchBridge.onDevicesChanged = { [weak self] devices in
-            Task { @MainActor [weak self] in
-                self?.connectedDevices = devices
-            }
+            self?.handleConnectedDevicesChanged(devices)
         }
 
         multitouchBridge.onFrame = { [weak self] device, touches, timestamp in
@@ -252,10 +335,70 @@ final class GestureEngine: ObservableObject {
             return self.shouldSuppressSmartZoom()
         }
 
+        eventTapManager.shouldSuppressScrollWheel = { [weak self] in
+            guard let self else { return false }
+            return self.shouldSuppressScrollWheel()
+        }
+
         eventTapManager.onPhysicalMiddleClickTriggered = { [weak self] gesture in
             guard let self else { return }
             let deviceName = self.stateLock.withLock { $0.activeDeviceName }
             self.recordRecognizedGesture(gesture, deviceName: deviceName)
+        }
+    }
+
+    nonisolated func simulateDevicesChangedForTesting(_ devices: [ConnectedTouchDevice]) {
+        handleConnectedDevicesChanged(devices)
+    }
+
+    private nonisolated func handleConnectedDevicesChanged(_ devices: [ConnectedTouchDevice]) {
+        let snapshot = settings.currentSnapshot()
+        let hasEligible = devices.contains { $0.isMagicMouse || snapshot.allowTrackpadForTesting }
+
+        if !hasEligible {
+            let shouldReleaseLeftDrag = stateLock.withLock { state -> Bool in
+                let wasDragging = state.twoFingerLeftDragActive
+                state.currentContacts = []
+                state.activeDeviceIsEligible = false
+                state.activeDeviceIsMagicMouse = false
+                resetSession(&state)
+                return wasDragging
+            }
+            eventTapManager.endTwoFingerLeftDrag()
+            if shouldReleaseLeftDrag {
+                actionExecutor.perform(.twoFingerLeftDragEnd, action: nil)
+            }
+        }
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.connectedDevices = devices
+            let count = devices.count
+            self.stateLock.withLock { $0.connectedDeviceCount = count }
+            let hasMagicMouse = devices.contains(where: \.isMagicMouse)
+            self.settings.magicMouseSpeedManager.handleMagicMouseConnectionChanged(hasMagicMouse)
+            if !hasEligible, !self.liveTouches.isEmpty {
+                self.liveTouches = []
+            }
+        }
+    }
+
+    private nonisolated func shouldSuppressScrollWheel() -> Bool {
+        let snapshot = settings.currentSnapshot()
+        guard snapshot.isEnabled else { return false }
+        let now = ProcessInfo.processInfo.systemUptime
+        return stateLock.withLock { state in
+            if state.twoFingerLeftDragActive {
+                return true
+            }
+            guard state.activeDeviceIsMagicMouse else {
+                return false
+            }
+            if state.currentContacts.count >= 2 {
+                return true
+            }
+            // Suppress trailing momentum/inertia scroll right after lifting 2+ fingers off Magic Mouse
+            return (now - state.lastMultiFingerMagicMouseWallTime) < 0.22
         }
     }
 
@@ -267,7 +410,7 @@ final class GestureEngine: ObservableObject {
             guard state.activeDeviceIsEligible else { return false }
             // Suppress macOS 1-finger double-tap Smart Zoom whenever 1-finger Tap-to-Click is active
             // or during/shortly after a physical double-click on Magic Mouse.
-            if snapshot.singleFingerTapToClick && (now - state.lastFrameWallTime < 0.80) {
+            if snapshot.singleFingerTapClickEnabled && (now - state.lastFrameWallTime < 0.80) {
                 return true
             }
             if state.isPhysicalButtonPressed || (now - state.lastPhysicalClickWallTime < 0.80) {
@@ -346,10 +489,27 @@ final class GestureEngine: ObservableObject {
         let sampledCursor = needsCursorSample ? cursorLocationProvider() : .zero
 
         let (triggeredGesture, shouldScheduleFlush) = stateLock.withLock { state -> (RecognizedGesture?, Bool) in
+            // Scope active touch sessions to a single device so interleaved frames
+            // from a second eligible device (e.g. Trackpad + Magic Mouse) cannot corrupt state.
+            if state.inSession,
+               let sessionDeviceID = state.activeSessionDeviceID,
+               sessionDeviceID != device.id {
+                return (nil, false)
+            }
+            if !state.inSession, activeContacts.isEmpty,
+               let sessionDeviceID = state.activeSessionDeviceID,
+               sessionDeviceID != device.id {
+                return (nil, false)
+            }
+
             state.currentContacts = activeContacts
             state.lastFrameWallTime = wallNow
             state.activeDeviceIsEligible = true
+            state.activeDeviceIsMagicMouse = device.isMagicMouse
             state.activeDeviceName = device.name
+            if device.isMagicMouse && activeContacts.count >= 2 {
+                state.lastMultiFingerMagicMouseWallTime = wallNow
+            }
             if activeContacts.count >= 3 {
                 state.lastThreeFingerWallTime = wallNow
             }
@@ -363,20 +523,22 @@ final class GestureEngine: ObservableObject {
             }
 
             var hasNewUIData = false
-            if activeContacts.isEmpty {
-                if !state.lastPublishedWasEmpty {
-                    state.lastPublishedWasEmpty = true
+            if state.isVisualizerVisible {
+                if activeContacts.isEmpty {
+                    if !state.lastPublishedWasEmpty {
+                        state.lastPublishedWasEmpty = true
+                        state.lastUIPushWallTime = wallNow
+                        state.pendingTouchesForUI = []
+                        state.pendingDeviceNameForUI = device.name
+                        hasNewUIData = true
+                    }
+                } else if wallNow - state.lastUIPushWallTime >= (1.0 / 35.0) {
+                    state.lastPublishedWasEmpty = false
                     state.lastUIPushWallTime = wallNow
-                    state.pendingTouchesForUI = []
+                    state.pendingTouchesForUI = activeContacts
                     state.pendingDeviceNameForUI = device.name
                     hasNewUIData = true
                 }
-            } else if wallNow - state.lastUIPushWallTime >= (1.0 / 35.0) {
-                state.lastPublishedWasEmpty = false
-                state.lastUIPushWallTime = wallNow
-                state.pendingTouchesForUI = activeContacts
-                state.pendingDeviceNameForUI = device.name
-                hasNewUIData = true
             }
 
             func finish(_ recognized: RecognizedGesture?) -> (RecognizedGesture?, Bool) {
@@ -396,7 +558,31 @@ final class GestureEngine: ObservableObject {
             }
 
             guard snapshot.isEnabled else {
+                var releaseDrag: RecognizedGesture?
+                if state.twoFingerLeftDragActive {
+                    state.twoFingerLeftDragActive = false
+                    eventTapManager.endTwoFingerLeftDrag()
+                    releaseDrag = .twoFingerLeftDragEnd
+                }
                 resetSession(&state)
+                return finish(releaseDrag)
+            }
+
+            if state.twoFingerLeftDragActive {
+                if !snapshot.twoFingerLeftDrag || activeContacts.count != 2 || isDirectClickLock || state.isPhysicalButtonPressed {
+                    state.twoFingerLeftDragActive = false
+                    state.twoFingerHoldStartTime = nil
+                    state.twoFingerHoldAnchorCursor = nil
+                    eventTapManager.endTwoFingerLeftDrag()
+                    if activeContacts.isEmpty {
+                        resetSession(&state)
+                    } else {
+                        state.gestureConsumed = true
+                        updatePreviousFramePositions(&state, contacts: activeContacts)
+                    }
+                    return finish(.twoFingerLeftDragEnd)
+                }
+                updatePreviousFramePositions(&state, contacts: activeContacts)
                 return finish(nil)
             }
 
@@ -410,7 +596,7 @@ final class GestureEngine: ObservableObject {
                         currentCursor: sampledCursor,
                         isDoubleClickBounceLocked: isDoubleClickBounceLock
                     )
-                    if tapResult == .tapLeftClick {
+                    if tapResult == .tapLeftClick || tapResult == .sideClickLeft {
                         state.lastSingleFingerTapTime = timestamp
                     }
                     resetSession(&state)
@@ -420,6 +606,7 @@ final class GestureEngine: ObservableObject {
 
             if !state.inSession {
                 state.inSession = true
+                state.activeSessionDeviceID = device.id
                 state.sessionStartTime = timestamp
                 state.sessionStartCursor = sampledCursor
                 state.peakFingerCount = activeContacts.count
@@ -501,10 +688,94 @@ final class GestureEngine: ObservableObject {
             }
 
             if activeContacts.count != state.anchorFingerCount {
+                state.twoFingerHoldStartTime = nil
+                state.twoFingerHoldAnchorCursor = nil
+
+                var restingTapResult: RecognizedGesture?
+                if snapshot.singleFingerSideClick,
+                   !state.gestureConsumed,
+                   !state.didTriggerSteppedPinch,
+                   !state.hadPhysicalClick,
+                   !state.isPhysicalButtonPressed,
+                   !isDoubleClickBounceLock,
+                   timestamp >= state.cooldownUntil,
+                   timestamp >= state.tapSuppressUntil {
+                    if state.anchorFingerCount == 1,
+                       activeContacts.count == 2,
+                       state.previousFramePositions.count == 1,
+                       let baseID = state.previousFramePositions.keys.first,
+                       let baseFinger = activeContacts.first(where: { $0.id == baseID }),
+                       let newFinger = activeContacts.first(where: { $0.id != baseID }) {
+                        state.restingTapCandidateID = newFinger.id
+                        state.restingTapBaseID = baseID
+                        state.restingTapStartTime = timestamp
+                        state.restingTapStartPos = (newFinger.x, newFinger.y)
+                        state.restingTapBaseStartPos = (baseFinger.x, baseFinger.y)
+                        state.restingTapMaxDisp = 0
+                        state.restingTapStartCursor = cursorLocationProvider()
+                    } else if state.anchorFingerCount == 2,
+                              activeContacts.count == 1,
+                              state.restingTapCandidateID != nil,
+                              let baseID = state.restingTapBaseID,
+                              activeContacts[0].id == baseID {
+                        let duration = timestamp - state.restingTapStartTime
+                        let curCursor = cursorLocationProvider()
+                        let cursorTravel = hypot(
+                            curCursor.x - state.restingTapStartCursor.x,
+                            curCursor.y - state.restingTapStartCursor.y
+                        )
+                        let maxCursorTravel = Self.maxTapCursorTravel(for: snapshot, isThreeFinger: false)
+                        if duration >= 0.018,
+                           duration <= snapshot.sensitivity.maxTapDuration,
+                           state.restingTapMaxDisp <= snapshot.sensitivity.maxTapMovement,
+                           state.restingTapStartPos.y >= Self.sideClickMinValidY,
+                           cursorTravel <= maxCursorTravel {
+                            restingTapResult = state.restingTapStartPos.x < snapshot.sideClickRightThresholdX
+                                ? .sideClickLeft
+                                : .sideClickRight
+                            state.didTriggerRestingTap = true
+                            state.cooldownUntil = timestamp + 0.02
+                            if restingTapResult == .sideClickLeft {
+                                state.lastSingleFingerTapTime = timestamp
+                            }
+                        }
+                        state.restingTapCandidateID = nil
+                        state.restingTapBaseID = nil
+                    } else {
+                        state.restingTapCandidateID = nil
+                        state.restingTapBaseID = nil
+                    }
+                } else {
+                    state.restingTapCandidateID = nil
+                    state.restingTapBaseID = nil
+                }
+
                 let anchorPt = needsCursorSample ? sampledCursor : state.sessionStartCursor
                 setAnchor(&state, contacts: activeContacts, timestamp: timestamp, cursor: anchorPt)
                 updatePreviousFramePositions(&state, contacts: activeContacts)
-                return finish(nil)
+                return finish(restingTapResult)
+            }
+
+            if activeContacts.count == 2,
+               let candID = state.restingTapCandidateID,
+               let baseID = state.restingTapBaseID {
+                if let cand = activeContacts.first(where: { $0.id == candID }),
+                   let base = activeContacts.first(where: { $0.id == baseID }) {
+                    let candDisp = hypot(cand.x - state.restingTapStartPos.x, cand.y - state.restingTapStartPos.y)
+                    let baseDisp = hypot(base.x - state.restingTapBaseStartPos.x, base.y - state.restingTapBaseStartPos.y)
+                    if candDisp > state.restingTapMaxDisp {
+                        state.restingTapMaxDisp = candDisp
+                    }
+                    if candDisp > snapshot.sensitivity.maxTapMovement ||
+                       baseDisp > snapshot.sensitivity.maxTapMovement * 1.4 ||
+                       (timestamp - state.restingTapStartTime) > snapshot.sensitivity.maxTapDuration {
+                        state.restingTapCandidateID = nil
+                        state.restingTapBaseID = nil
+                    }
+                } else {
+                    state.restingTapCandidateID = nil
+                    state.restingTapBaseID = nil
+                }
             }
 
             // Re-anchor 2-finger pinch baseline whenever fingers rest idle on the mouse surface
@@ -531,11 +802,51 @@ final class GestureEngine: ObservableObject {
 
             guard !state.gestureConsumed,
                   !state.hadPhysicalClick,
+                  !state.isPhysicalButtonPressed,
                   !isDirectClickLock,
                   timestamp >= state.cooldownUntil
             else {
+                state.twoFingerHoldStartTime = nil
+                state.twoFingerHoldAnchorCursor = nil
                 updatePreviousFramePositions(&state, contacts: activeContacts)
                 return finish(nil)
+            }
+
+            if activeContacts.count == 2, snapshot.twoFingerLeftDrag {
+                let c0 = activeContacts[0]
+                let c1 = activeContacts[1]
+                let isStationary = (state.previousFramePositions[c0.id].map {
+                    hypot(c0.x - $0.x, c0.y - $0.y) < 0.0025
+                } ?? true)
+                    && (state.previousFramePositions[c1.id].map {
+                        hypot(c1.x - $0.x, c1.y - $0.y) < 0.0025
+                    } ?? true)
+
+                if isStationary {
+                    if let holdStart = state.twoFingerHoldStartTime {
+                        if timestamp - holdStart >= 0.28 {
+                            let curCursor = cursorLocationProvider()
+                            if let anchorCursor = state.twoFingerHoldAnchorCursor {
+                                let cursorTravel = hypot(curCursor.x - anchorCursor.x, curCursor.y - anchorCursor.y)
+                                if cursorTravel >= 3.0 {
+                                    state.twoFingerLeftDragActive = true
+                                    state.gestureConsumed = true
+                                    eventTapManager.beginTwoFingerLeftDrag()
+                                    updatePreviousFramePositions(&state, contacts: activeContacts)
+                                    return finish(.twoFingerLeftDragStart)
+                                }
+                            } else {
+                                state.twoFingerHoldAnchorCursor = curCursor
+                            }
+                        }
+                    } else {
+                        state.twoFingerHoldStartTime = timestamp
+                        state.twoFingerHoldAnchorCursor = nil
+                    }
+                } else {
+                    state.twoFingerHoldStartTime = nil
+                    state.twoFingerHoldAnchorCursor = nil
+                }
             }
 
             var recognized: RecognizedGesture?
@@ -572,7 +883,7 @@ final class GestureEngine: ObservableObject {
         }
 
         if let triggeredGesture {
-            actionExecutor.perform(triggeredGesture)
+            actionExecutor.perform(triggeredGesture, action: snapshot.actionOverrides[triggeredGesture])
         }
 
         if shouldScheduleFlush {
@@ -614,6 +925,7 @@ final class GestureEngine: ObservableObject {
 
     private nonisolated func resetSession(_ state: inout RecognizerState) {
         state.inSession = false
+        state.activeSessionDeviceID = nil
         state.peakFingerCount = 0
         state.totalSessionFrames = 0
         state.twoFingerFrames = 0
@@ -636,7 +948,32 @@ final class GestureEngine: ObservableObject {
         state.idleTwoFingerFrames = 0
         state.consecutivePinchFrames = 0
         state.pinchDirectionSign = 0
+        state.twoFingerLeftDragActive = false
+        
+        state.twoFingerHoldStartTime = nil
+        state.twoFingerHoldAnchorCursor = nil
+        state.restingTapCandidateID = nil
+        state.restingTapBaseID = nil
+        state.restingTapMaxDisp = 0
+        state.didTriggerRestingTap = false
         state.anchorPositions.removeAll(keepingCapacity: false)
+    }
+
+    private nonisolated static func maxTapCursorTravel(
+        for snapshot: SettingsSnapshot,
+        isThreeFinger: Bool
+    ) -> CGFloat {
+        let base: CGFloat = isThreeFinger ? 22.0 : 16.0
+        guard snapshot.magicMouseCursorSpeedEnabled,
+              snapshot.magicMouseCursorSpeed > SystemCursorSpeedController.systemStandardMaxSpeed
+        else {
+            return base
+        }
+        let extraRatio = min(
+            max((snapshot.magicMouseCursorSpeed - SystemCursorSpeedController.systemStandardMaxSpeed) / 3.0, 0),
+            1.0
+        )
+        return base + CGFloat(extraRatio) * 12.0
     }
 
     private nonisolated func evaluateTapOnRelease(
@@ -648,6 +985,7 @@ final class GestureEngine: ObservableObject {
     ) -> RecognizedGesture? {
         guard !state.gestureConsumed,
               !state.didTriggerSteppedPinch,
+              !state.didTriggerRestingTap,
               !state.hadPhysicalClick,
               !state.isPhysicalButtonPressed,
               timestamp >= state.cooldownUntil,
@@ -682,7 +1020,8 @@ final class GestureEngine: ObservableObject {
             currentCursor.x - state.sessionStartCursor.x,
             currentCursor.y - state.sessionStartCursor.y
         )
-        guard cursorTravel <= (isThreeFingerCandidate ? 22.0 : 16.0) else { return nil }
+        let maxCursorTravel = Self.maxTapCursorTravel(for: snapshot, isThreeFinger: isThreeFingerCandidate)
+        guard cursorTravel <= maxCursorTravel else { return nil }
 
         if state.peakFingerCount >= 3 && state.threeFingerFrames >= 2 {
             guard snapshot.threeFingerTapMiddleClick else { return nil }
@@ -694,9 +1033,10 @@ final class GestureEngine: ObservableObject {
 
         switch state.peakFingerCount {
         case 1:
-            guard snapshot.singleFingerTapToClick else { return nil }
+            guard snapshot.singleFingerTapClickEnabled else { return nil }
             if snapshot.singleFingerSideClick {
-                return state.anchorCentroid.x < 0.5 ? .tapLeftClick : .tapRightClick
+                guard state.anchorCentroid.y >= Self.sideClickMinValidY else { return nil }
+                return state.anchorCentroid.x < snapshot.sideClickRightThresholdX ? .sideClickLeft : .sideClickRight
             }
             return .tapLeftClick
 
@@ -705,7 +1045,11 @@ final class GestureEngine: ObservableObject {
             let isFollowUpAfter1FTap = (timestamp - state.lastSingleFingerTapTime) < 0.38
 
             if state.twoFingerFrames <= 2 && totalFrames >= 5 {
-                if isFollowUpAfter1FTap && snapshot.singleFingerTapToClick {
+                if isFollowUpAfter1FTap && snapshot.singleFingerTapClickEnabled {
+                    if snapshot.singleFingerSideClick {
+                        guard state.anchorCentroid.y >= Self.sideClickMinValidY else { return nil }
+                        return state.anchorCentroid.x < snapshot.sideClickRightThresholdX ? .sideClickLeft : .sideClickRight
+                    }
                     return .tapLeftClick
                 }
                 return nil

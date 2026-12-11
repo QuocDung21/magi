@@ -186,26 +186,28 @@ final class RAMPerformanceTests: XCTestCase {
     func testLifecycleChurn100EnginesZeroLeaksAndBoundedRAM() {
         var weakEngines: [WeakBox<GestureEngine>] = []
         weakEngines.reserveCapacity(100)
+        // Reuse the app's single preferences suite so suite-cache churn is not charged to each engine.
+        let suiteName = "com.sasuke.MagiTests.churn-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { cleanupIsolatedDefaults(suiteName: suiteName) }
 
         // Warm up 2 cycles before capturing baseline footprint
         for _ in 0..<2 {
             autoreleasepool {
-                let (s, suite) = makeIsolatedSettings()
+                let s = GestureSettings(defaults: defaults)
+                s.singleFingerCenterClick = true
                 let eng = GestureEngine(settings: s, actionExecutor: MockActionExecutor(), cursorLocationProvider: { .zero })
                 eng.start()
                 eng.stop()
-                cleanupIsolatedDefaults(suiteName: suite)
             }
         }
         drainMainRunLoop(seconds: 0.04)
-
         let baselineMem = MemoryInspector.capture()
 
         for iteration in 0..<100 {
-            var suiteToClean = ""
             autoreleasepool {
-                let (settings, suite) = makeIsolatedSettings(suiteSuffix: "churn-\(iteration)")
-                suiteToClean = suite
+                let settings = GestureSettings(defaults: defaults)
+                settings.singleFingerCenterClick = true
                 let executor = MockActionExecutor()
                 let engine = GestureEngine(
                     settings: settings,
@@ -221,7 +223,6 @@ final class RAMPerformanceTests: XCTestCase {
                 }
                 engine.stop()
             }
-            cleanupIsolatedDefaults(suiteName: suiteToClean)
             if iteration % 10 == 9 {
                 drainMainRunLoop(seconds: 0.005)
             }

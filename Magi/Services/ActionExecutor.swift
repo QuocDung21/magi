@@ -6,6 +6,13 @@ import Foundation
 
 protocol GestureActionPerforming: Sendable {
     func perform(_ gesture: RecognizedGesture)
+    func perform(_ gesture: RecognizedGesture, action: GestureAction?)
+}
+
+extension GestureActionPerforming {
+    func perform(_ gesture: RecognizedGesture, action: GestureAction?) {
+        perform(gesture)
+    }
 }
 
 final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
@@ -40,64 +47,96 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
     }
 
     func perform(_ gesture: RecognizedGesture) {
+        perform(gesture, action: nil)
+    }
+
+    func perform(_ gesture: RecognizedGesture, action: GestureAction?) {
         executionQueue.async { [weak self] in
-            self?.executeNow(gesture)
+            self?.executeNow(gesture, action: action)
         }
     }
 
-    private func executeNow(_ gesture: RecognizedGesture) {
+    private func executeNow(_ gesture: RecognizedGesture, action: GestureAction?) {
         switch gesture {
-        case .tapLeftClick:
-            postMouseClick(button: .left, downType: .leftMouseDown, upType: .leftMouseUp)
-
-        case .tapRightClick:
-            postMouseClick(button: .right, downType: .rightMouseDown, upType: .rightMouseUp)
-
-        case .tapMiddleClick:
-            postMouseClick(button: .center, downType: .otherMouseDown, upType: .otherMouseUp)
-
         case .clickThreeFingerMiddle, .clickCenterMiddle:
             // Handled inline in EventTapManager by remapping physical down/drag/up events
+            return
+        case .twoFingerLeftDragStart:
+            postLeftButtonState(down: true)
+            return
+        case .twoFingerLeftDragEnd:
+            postLeftButtonState(down: false)
+            return
+        default:
             break
+        }
 
-        case .swipe2FBack:
+        let effectiveAction = action ?? gesture.defaultAction
+        guard let effectiveAction else { return }
+
+        switch effectiveAction {
+        case .disabled:
+            return
+        case .shortcut(let shortcut):
+            postKeyCombo(keyCode: shortcut.keyCode, modifiers: shortcut.cgEventFlags)
+        case .builtIn(let builtIn):
+            executeBuiltIn(builtIn, sourceGesture: gesture)
+        }
+    }
+
+    private func executeBuiltIn(_ action: BuiltInGestureAction, sourceGesture: RecognizedGesture) {
+        switch action {
+        case .leftClick:
+            postMouseClick(button: .left, downType: .leftMouseDown, upType: .leftMouseUp)
+
+        case .rightClick:
+            postMouseClick(button: .right, downType: .rightMouseDown, upType: .rightMouseUp)
+
+        case .middleClick:
+            postMouseClick(button: .center, downType: .otherMouseDown, upType: .otherMouseUp)
+
+        case .navigateBack:
             // Command + [ (virtual key 33)
             postKeyCombo(keyCode: 33, modifiers: .maskCommand)
 
-        case .swipe2FForward:
+        case .navigateForward:
             // Command + ] (virtual key 30)
             postKeyCombo(keyCode: 30, modifiers: .maskCommand)
 
-        case .swipe3FSpaceLeft:
+        case .spaceLeft:
             // Control + Left Arrow (virtual key 123), or custom symbolic hotkey 79
             postSymbolicHotkeyOrFallback(hotkeyID: "79", fallbackKeyCode: 123, fallbackModifiers: .maskControl)
 
-        case .swipe3FSpaceRight:
+        case .spaceRight:
             // Control + Right Arrow (virtual key 124), or custom symbolic hotkey 81
             postSymbolicHotkeyOrFallback(hotkeyID: "81", fallbackKeyCode: 124, fallbackModifiers: .maskControl)
 
-        case .swipe3FMissionControl:
+        case .missionControl:
             if !sendDockNotification("com.apple.expose.awake") {
                 openSystemApp("/System/Applications/Mission Control.app")
             }
 
-        case .swipe3FAppExpose:
+        case .appExpose:
             if !sendDockNotification("com.apple.expose.front.awake") {
                 // Control + Down Arrow fallback
                 postSymbolicHotkeyOrFallback(hotkeyID: "33", fallbackKeyCode: 125, fallbackModifiers: .maskControl)
             }
 
-        case .pinch2FZoomIn:
-            guard !Self.isAnyMouseButtonPhysicallyPressed() else { return }
+        case .zoomIn:
+            if sourceGesture == .pinch2FZoomIn {
+                guard !Self.isAnyMouseButtonPhysicallyPressed() else { return }
+            }
             // Command + = (virtual key 24)
             postKeyCombo(keyCode: 24, modifiers: .maskCommand)
 
-        case .pinch2FZoomOut:
-            guard !Self.isAnyMouseButtonPhysicallyPressed() else { return }
+        case .zoomOut:
+            if sourceGesture == .pinch2FZoomOut {
+                guard !Self.isAnyMouseButtonPhysicallyPressed() else { return }
+            }
             // Command + - (virtual key 27)
             postKeyCombo(keyCode: 27, modifiers: .maskCommand)
 
-        case .pinch3FLaunchpad:
+        case .launchpad:
             if !sendDockNotification("com.apple.launchpad.toggle") {
                 if FileManager.default.fileExists(atPath: "/System/Applications/Apps.app") {
                     openSystemApp("/System/Applications/Apps.app")
@@ -106,12 +145,27 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
                 }
             }
 
-        case .pinch3FShowDesktop:
+        case .showDesktop:
             if !sendDockNotification("com.apple.showdesktop.awake") {
                 // F11 fallback (virtual key 103)
                 postSymbolicHotkeyOrFallback(hotkeyID: "36", fallbackKeyCode: 103, fallbackModifiers: [])
             }
         }
+    }
+
+    private func postLeftButtonState(down: Bool) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        let location = CGEvent(source: nil)?.location ?? .zero
+        guard let event = CGEvent(
+            mouseEventSource: source,
+            mouseType: down ? .leftMouseDown : .leftMouseUp,
+            mouseCursorPosition: location,
+            mouseButton: .left
+        ) else { return }
+        event.setIntegerValueField(.mouseEventButtonNumber, value: 0)
+        event.setIntegerValueField(.mouseEventClickState, value: 1)
+        event.setIntegerValueField(.eventSourceUserData, value: Self.synthesizedEventTag)
+        event.post(tap: .cghidEventTap)
     }
 
     private func sendDockNotification(_ name: String) -> Bool {
@@ -158,7 +212,7 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
         up.setIntegerValueField(.eventSourceUserData, value: Self.synthesizedEventTag)
 
         down.post(tap: .cghidEventTap)
-        usleep(10_000)
+        usleep(4_000)
         up.post(tap: .cghidEventTap)
     }
 

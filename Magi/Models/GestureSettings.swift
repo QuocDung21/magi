@@ -3,6 +3,26 @@ import Foundation
 import ServiceManagement
 import os
 
+enum SideClickSplitPreset: Double, CaseIterable, Identifiable, Sendable {
+    case balanced50 = 0.50
+    case ergonomic56 = 0.56
+    case wideLeft62 = 0.62
+
+    var id: Double { rawValue }
+
+    var title: String {
+        switch self {
+        case .balanced50: return "50 / 50"
+        case .ergonomic56: return "56 / 44"
+        case .wideLeft62: return "62 / 38"
+        }
+    }
+
+    var thresholdX: Float {
+        Float(rawValue)
+    }
+}
+
 enum SensitivityPreset: String, CaseIterable, Identifiable, Sendable {
     case light
     case balanced
@@ -12,20 +32,20 @@ enum SensitivityPreset: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .light: return "Nhạy cao (Nhẹ)"
-        case .balanced: return "Tiêu chuẩn"
-        case .strict: return "Chặt chẽ (Chống chạm nhầm)"
+        case .light: return String(localized: "Nhạy cao")
+        case .balanced: return String(localized: "Cân bằng")
+        case .strict: return String(localized: "Chặt")
         }
     }
 
     var subtitle: String {
         switch self {
         case .light:
-            return "Phản hồi nhanh với lực chạm nhẹ và quãng đường vuốt ngắn."
+            return String(localized: "Nhận thao tác nhanh hơn với lực chạm nhẹ và quãng vuốt ngắn.")
         case .balanced:
-            return "Cân bằng tối ưu giữa tốc độ nhận diện và khả năng chống chạm nhầm trên Magic Mouse."
+            return String(localized: "Cân bằng tốc độ nhận diện và khả năng tránh thao tác nhầm.")
         case .strict:
-            return "Yêu cầu thao tác dứt khoát hơn, phù hợp nếu bạn hay tì nhiều ngón lên chuột."
+            return String(localized: "Cần thao tác rõ ràng hơn, phù hợp khi thường đặt nhiều ngón lên chuột.")
         }
     }
 
@@ -102,27 +122,31 @@ enum SensitivityPreset: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-enum RecognizedGesture: String, Sendable {
-    case tapLeftClick = "Chạm 1 ngón → Chuột trái"
-    case tapRightClick = "Chạm 2 ngón → Chuột phải"
-    case tapMiddleClick = "Chạm 3 ngón → Middle Click"
-    case clickThreeFingerMiddle = "Bấm 3 ngón → Middle Click"
-    case clickCenterMiddle = "Bấm giữa chuột → Middle Click"
+enum RecognizedGesture: String, Codable, Hashable, Sendable {
+    case tapLeftClick = "Chạm 1 ngón → Nhấp trái"
+    case tapRightClick = "Chạm 2 ngón → Nhấp phải"
+    case sideClickLeft = "Chạm vùng trái → Nhấp trái"
+    case sideClickRight = "Chạm vùng phải → Nhấp phải"
+    case tapMiddleClick = "Chạm 3 ngón → Nhấp giữa"
+    case clickThreeFingerMiddle = "Bấm 3 ngón → Nhấp giữa"
+    case clickCenterMiddle = "Bấm vùng giữa → Nhấp giữa"
     case swipe2FBack = "Vuốt 2 ngón → Quay lại (⌘[)"
-    case swipe2FForward = "Vuốt 2 ngón → Tiếp theo (⌘])"
+    case swipe2FForward = "Vuốt 2 ngón → Tiến tới (⌘])"
     case swipe3FSpaceLeft = "Vuốt 3 ngón → Desktop bên trái"
     case swipe3FSpaceRight = "Vuốt 3 ngón → Desktop bên phải"
     case swipe3FMissionControl = "Vuốt 3 ngón lên → Mission Control"
     case swipe3FAppExpose = "Vuốt 3 ngón xuống → App Exposé"
     case pinch2FZoomIn = "Mở 2 ngón → Phóng to (⌘+)"
     case pinch2FZoomOut = "Chụm 2 ngón → Thu nhỏ (⌘-)"
-    case pinch3FLaunchpad = "Chụm 3 ngón → Mở Apps / Launchpad"
+    case pinch3FLaunchpad = "Chụm 3 ngón → Mở Launchpad"
     case pinch3FShowDesktop = "Mở 3 ngón → Hiện Desktop"
+    case twoFingerLeftDragStart = "Giữ 2 ngón → Bắt đầu kéo chuột trái"
+    case twoFingerLeftDragEnd = "Giữ 2 ngón → Kết thúc kéo chuột trái"
 
     var symbolName: String {
         switch self {
-        case .tapLeftClick: return "hand.point.up.left.fill"
-        case .tapRightClick: return "hand.tap.fill"
+        case .tapLeftClick, .sideClickLeft: return "hand.point.up.left.fill"
+        case .tapRightClick, .sideClickRight: return "hand.tap.fill"
         case .tapMiddleClick, .clickThreeFingerMiddle, .clickCenterMiddle: return "computermouse.fill"
         case .swipe2FBack: return "chevron.backward.circle.fill"
         case .swipe2FForward: return "chevron.forward.circle.fill"
@@ -134,6 +158,30 @@ enum RecognizedGesture: String, Sendable {
         case .pinch2FZoomOut: return "minus.magnifyingglass"
         case .pinch3FLaunchpad: return "square.grid.3x3.fill"
         case .pinch3FShowDesktop: return "menubar.dock.rectangle"
+        case .twoFingerLeftDragStart: return "hand.point.up.fill"
+        case .twoFingerLeftDragEnd: return "hand.point.up.fill"
+        }
+    }
+
+    var defaultAction: GestureAction? {
+        switch self {
+        case .tapLeftClick: return .builtIn(.leftClick)
+        case .tapRightClick: return .builtIn(.rightClick)
+        case .sideClickLeft: return .builtIn(.leftClick)
+        case .sideClickRight: return .builtIn(.rightClick)
+        case .tapMiddleClick: return .builtIn(.middleClick)
+        case .swipe2FBack: return .builtIn(.navigateBack)
+        case .swipe2FForward: return .builtIn(.navigateForward)
+        case .swipe3FSpaceLeft: return .builtIn(.spaceLeft)
+        case .swipe3FSpaceRight: return .builtIn(.spaceRight)
+        case .swipe3FMissionControl: return .builtIn(.missionControl)
+        case .swipe3FAppExpose: return .builtIn(.appExpose)
+        case .pinch2FZoomIn: return .builtIn(.zoomIn)
+        case .pinch2FZoomOut: return .builtIn(.zoomOut)
+        case .pinch3FLaunchpad: return .builtIn(.launchpad)
+        case .pinch3FShowDesktop: return .builtIn(.showDesktop)
+        case .clickThreeFingerMiddle, .clickCenterMiddle, .twoFingerLeftDragStart, .twoFingerLeftDragEnd:
+            return nil
         }
     }
 }
@@ -152,10 +200,17 @@ struct SettingsSnapshot: Sendable {
     // Tap-to-Click
     var singleFingerTapToClick: Bool
     var singleFingerSideClick: Bool
+    var sideClickRightThresholdX: Float
     var twoFingerTapRightClick: Bool
+    var singleFingerTapClickEnabled: Bool {
+        singleFingerTapToClick || singleFingerSideClick
+    }
+    var magicMouseCursorSpeedEnabled: Bool
+    var magicMouseCursorSpeed: Double
 
     // Multi-finger Swipes
     var twoFingerSwipeNavigation: Bool
+    var twoFingerLeftDrag: Bool
     var threeFingerSwipeSpaces: Bool
     var threeFingerSwipeUpMissionControl: Bool
     var threeFingerSwipeDownAppExpose: Bool
@@ -163,86 +218,132 @@ struct SettingsSnapshot: Sendable {
     // Pinch
     var twoFingerPinchZoom: Bool
     var threeFingerPinchDesktopApps: Bool
+
+    // Custom action overrides
+    var actionOverrides: [RecognizedGesture: GestureAction]
 }
 
 @MainActor
 final class GestureSettings: ObservableObject {
     private let defaults: UserDefaults
+    let magicMouseSpeedManager: MagicMouseSpeedManager
     nonisolated let snapshotLock: OSAllocatedUnfairLock<SettingsSnapshot>
+    private var isBatchUpdating: Bool = false
 
     @Published var isEnabled: Bool {
-        didSet { save("isEnabled", isEnabled) }
+        didSet { save("isEnabled", isEnabled, oldValue: oldValue) }
     }
 
     @Published var allowTrackpadForTesting: Bool {
         didSet {
-            save("allowTrackpadForTesting", allowTrackpadForTesting)
+            guard allowTrackpadForTesting != oldValue else { return }
+            save("allowTrackpadForTesting", allowTrackpadForTesting, oldValue: oldValue)
             onDeviceFilterChanged?()
         }
     }
 
     @Published var naturalSwipeDirection: Bool {
-        didSet { save("naturalSwipeDirection", naturalSwipeDirection) }
+        didSet { save("naturalSwipeDirection", naturalSwipeDirection, oldValue: oldValue) }
+    }
+
+    @Published var gesturePreviewEnabled: Bool {
+        didSet {
+            guard gesturePreviewEnabled != oldValue else { return }
+            defaults.set(gesturePreviewEnabled, forKey: "gesturePreviewEnabled")
+        }
     }
 
     @Published var sensitivity: SensitivityPreset {
         didSet {
+            guard sensitivity != oldValue else { return }
             defaults.set(sensitivity.rawValue, forKey: "sensitivity")
-            syncSnapshot()
+            syncSnapshotIfNeeded()
         }
     }
 
+    @Published private(set) var magicMouseCursorSpeedEnabled: Bool
+    @Published private(set) var magicMouseCursorSpeed: Double
+    @Published private(set) var isMagicMouseCursorSpeedApplied: Bool = false
+    @Published var cursorTrackingSpeedError: String?
+
     // MARK: - Middle Click
     @Published var threeFingerTapMiddleClick: Bool {
-        didSet { save("threeFingerTapMiddleClick", threeFingerTapMiddleClick) }
+        didSet { save("threeFingerTapMiddleClick", threeFingerTapMiddleClick, oldValue: oldValue) }
     }
 
     @Published var threeFingerClickMiddleClick: Bool {
-        didSet { save("threeFingerClickMiddleClick", threeFingerClickMiddleClick) }
+        didSet { save("threeFingerClickMiddleClick", threeFingerClickMiddleClick, oldValue: oldValue) }
     }
 
     @Published var singleFingerCenterClick: Bool {
-        didSet { save("singleFingerCenterClick", singleFingerCenterClick) }
+        didSet { save("singleFingerCenterClick", singleFingerCenterClick, oldValue: oldValue) }
     }
 
     // MARK: - Tap to Click
     @Published var singleFingerTapToClick: Bool {
-        didSet { save("singleFingerTapToClick", singleFingerTapToClick) }
+        didSet {
+            guard singleFingerTapToClick != oldValue else { return }
+            if singleFingerTapToClick && singleFingerSideClick {
+                singleFingerSideClick = false
+            }
+            save("singleFingerTapToClick", singleFingerTapToClick, oldValue: oldValue)
+        }
     }
 
     @Published var singleFingerSideClick: Bool {
-        didSet { save("singleFingerSideClick", singleFingerSideClick) }
+        didSet {
+            guard singleFingerSideClick != oldValue else { return }
+            if singleFingerSideClick && singleFingerTapToClick {
+                singleFingerTapToClick = false
+            }
+            save("singleFingerSideClick", singleFingerSideClick, oldValue: oldValue)
+        }
+    }
+
+    @Published var sideClickSplit: SideClickSplitPreset {
+        didSet {
+            guard sideClickSplit != oldValue else { return }
+            defaults.set(sideClickSplit.rawValue, forKey: "sideClickSplit")
+            syncSnapshotIfNeeded()
+        }
     }
 
     @Published var twoFingerTapRightClick: Bool {
-        didSet { save("twoFingerTapRightClick", twoFingerTapRightClick) }
+        didSet { save("twoFingerTapRightClick", twoFingerTapRightClick, oldValue: oldValue) }
     }
 
     // MARK: - Multi-finger Swipes
     @Published var twoFingerSwipeNavigation: Bool {
-        didSet { save("twoFingerSwipeNavigation", twoFingerSwipeNavigation) }
+        didSet { save("twoFingerSwipeNavigation", twoFingerSwipeNavigation, oldValue: oldValue) }
+    }
+
+    @Published var twoFingerLeftDrag: Bool {
+        didSet { save("twoFingerLeftDrag", twoFingerLeftDrag, oldValue: oldValue) }
     }
 
     @Published var threeFingerSwipeSpaces: Bool {
-        didSet { save("threeFingerSwipeSpaces", threeFingerSwipeSpaces) }
+        didSet { save("threeFingerSwipeSpaces", threeFingerSwipeSpaces, oldValue: oldValue) }
     }
 
     @Published var threeFingerSwipeUpMissionControl: Bool {
-        didSet { save("threeFingerSwipeUpMissionControl", threeFingerSwipeUpMissionControl) }
+        didSet { save("threeFingerSwipeUpMissionControl", threeFingerSwipeUpMissionControl, oldValue: oldValue) }
     }
 
     @Published var threeFingerSwipeDownAppExpose: Bool {
-        didSet { save("threeFingerSwipeDownAppExpose", threeFingerSwipeDownAppExpose) }
+        didSet { save("threeFingerSwipeDownAppExpose", threeFingerSwipeDownAppExpose, oldValue: oldValue) }
     }
 
     // MARK: - Pinch
     @Published var twoFingerPinchZoom: Bool {
-        didSet { save("twoFingerPinchZoom", twoFingerPinchZoom) }
+        didSet { save("twoFingerPinchZoom", twoFingerPinchZoom, oldValue: oldValue) }
     }
 
     @Published var threeFingerPinchDesktopApps: Bool {
-        didSet { save("threeFingerPinchDesktopApps", threeFingerPinchDesktopApps) }
+        didSet { save("threeFingerPinchDesktopApps", threeFingerPinchDesktopApps, oldValue: oldValue) }
     }
+
+    // MARK: - Custom Action Mapping
+    @Published private(set) var actionOverrides: [RecognizedGesture: GestureAction]
 
     // MARK: - System
     @Published var launchAtLogin: Bool = false
@@ -263,10 +364,12 @@ final class GestureSettings: ObservableObject {
     }
 
     var isTapToClickGroupEnabled: Bool {
-        get { singleFingerTapToClick || twoFingerTapRightClick }
+        get { singleFingerTapToClick || singleFingerSideClick || twoFingerTapRightClick || twoFingerLeftDrag }
         set {
             singleFingerTapToClick = newValue
+            singleFingerSideClick = false
             twoFingerTapRightClick = newValue
+            twoFingerLeftDrag = newValue
         }
     }
 
@@ -293,8 +396,18 @@ final class GestureSettings: ObservableObject {
         }
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(
+        defaults: UserDefaults = .standard,
+        cursorSpeedController: (any CursorSpeedControlling)? = nil,
+        mouseActivityMonitor: (any MouseActivityMonitoring)? = nil
+    ) {
         self.defaults = defaults
+        let speedController = cursorSpeedController ?? SystemCursorSpeedController()
+        self.magicMouseSpeedManager = MagicMouseSpeedManager(
+            controller: speedController,
+            monitor: mouseActivityMonitor,
+            defaults: defaults
+        )
 
         func boolOrDefault(_ key: String, _ fallback: Bool) -> Bool {
             if defaults.object(forKey: key) == nil {
@@ -306,6 +419,7 @@ final class GestureSettings: ObservableObject {
         let initialEnabled = boolOrDefault("isEnabled", true)
         let initialAllowTrackpad = boolOrDefault("allowTrackpadForTesting", false)
         let initialNaturalSwipe = boolOrDefault("naturalSwipeDirection", true)
+        let initialGesturePreview = boolOrDefault("gesturePreviewEnabled", true)
         let rawSensitivity = defaults.string(forKey: "sensitivity") ?? SensitivityPreset.balanced.rawValue
         let initialSensitivity = SensitivityPreset(rawValue: rawSensitivity) ?? .balanced
 
@@ -313,11 +427,19 @@ final class GestureSettings: ObservableObject {
         let initial3FClickMiddle = boolOrDefault("threeFingerClickMiddleClick", true)
         let initialCenterClick = boolOrDefault("singleFingerCenterClick", false)
 
-        let initial1FTap = boolOrDefault("singleFingerTapToClick", true)
         let initial1FSideClick = boolOrDefault("singleFingerSideClick", false)
+        let storedSideSplit = defaults.object(forKey: "sideClickSplit") != nil
+            ? SideClickSplitPreset(rawValue: defaults.double(forKey: "sideClickSplit")) ?? .ergonomic56
+            : .ergonomic56
+        let stored1FTap = boolOrDefault("singleFingerTapToClick", true)
+        let initial1FTap = stored1FTap && !initial1FSideClick
+        if stored1FTap && initial1FSideClick {
+            defaults.set(false, forKey: "singleFingerTapToClick")
+        }
         let initial2FTap = boolOrDefault("twoFingerTapRightClick", true)
 
         let initial2FSwipe = boolOrDefault("twoFingerSwipeNavigation", true)
+        let initial2FLeftDrag = boolOrDefault("twoFingerLeftDrag", true)
         let initial3FSpaces = boolOrDefault("threeFingerSwipeSpaces", true)
         let initial3FMission = boolOrDefault("threeFingerSwipeUpMissionControl", true)
         let initial3FExpose = boolOrDefault("threeFingerSwipeDownAppExpose", true)
@@ -325,22 +447,41 @@ final class GestureSettings: ObservableObject {
         let initial2FPinch = boolOrDefault("twoFingerPinchZoom", true)
         let initial3FPinch = boolOrDefault("threeFingerPinchDesktopApps", true)
 
+        let initialActionOverrides = Self.loadActionOverrides(from: defaults)
+
+        let initialMagicMouseSpeedEnabled = boolOrDefault("magicMouseCursorSpeedEnabled", false)
+        let storedMagicMouseSpeed: Double
+        if defaults.object(forKey: "magicMouseCursorSpeed") != nil {
+            let raw = defaults.double(forKey: "magicMouseCursorSpeed")
+            storedMagicMouseSpeed = raw.isFinite
+                ? min(max(raw, SystemCursorSpeedController.range.lowerBound), SystemCursorSpeedController.range.upperBound)
+                : SystemCursorSpeedController.defaultSpeed
+        } else {
+            storedMagicMouseSpeed = SystemCursorSpeedController.defaultSpeed
+        }
+
         self.isEnabled = initialEnabled
         self.allowTrackpadForTesting = initialAllowTrackpad
         self.naturalSwipeDirection = initialNaturalSwipe
+        self.gesturePreviewEnabled = initialGesturePreview
         self.sensitivity = initialSensitivity
+        self.magicMouseCursorSpeedEnabled = initialMagicMouseSpeedEnabled
+        self.magicMouseCursorSpeed = storedMagicMouseSpeed
         self.threeFingerTapMiddleClick = initial3FTapMiddle
         self.threeFingerClickMiddleClick = initial3FClickMiddle
         self.singleFingerCenterClick = initialCenterClick
         self.singleFingerTapToClick = initial1FTap
         self.singleFingerSideClick = initial1FSideClick
+        self.sideClickSplit = storedSideSplit
         self.twoFingerTapRightClick = initial2FTap
         self.twoFingerSwipeNavigation = initial2FSwipe
+        self.twoFingerLeftDrag = initial2FLeftDrag
         self.threeFingerSwipeSpaces = initial3FSpaces
         self.threeFingerSwipeUpMissionControl = initial3FMission
         self.threeFingerSwipeDownAppExpose = initial3FExpose
         self.twoFingerPinchZoom = initial2FPinch
         self.threeFingerPinchDesktopApps = initial3FPinch
+        self.actionOverrides = initialActionOverrides
 
         let initialSnapshot = SettingsSnapshot(
             isEnabled: initialEnabled,
@@ -352,16 +493,24 @@ final class GestureSettings: ObservableObject {
             singleFingerCenterClick: initialCenterClick,
             singleFingerTapToClick: initial1FTap,
             singleFingerSideClick: initial1FSideClick,
+            sideClickRightThresholdX: storedSideSplit.thresholdX,
             twoFingerTapRightClick: initial2FTap,
+            magicMouseCursorSpeedEnabled: initialMagicMouseSpeedEnabled,
+            magicMouseCursorSpeed: storedMagicMouseSpeed,
             twoFingerSwipeNavigation: initial2FSwipe,
+            twoFingerLeftDrag: initial2FLeftDrag,
             threeFingerSwipeSpaces: initial3FSpaces,
             threeFingerSwipeUpMissionControl: initial3FMission,
             threeFingerSwipeDownAppExpose: initial3FExpose,
             twoFingerPinchZoom: initial2FPinch,
-            threeFingerPinchDesktopApps: initial3FPinch
+            threeFingerPinchDesktopApps: initial3FPinch,
+            actionOverrides: initialActionOverrides
         )
         self.snapshotLock = OSAllocatedUnfairLock(initialState: initialSnapshot)
         self.launchAtLogin = (SMAppService.mainApp.status == .enabled)
+        self.magicMouseSpeedManager.onStateChanged = { [weak self] in
+            self?.syncCursorSpeedState()
+        }
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
@@ -379,31 +528,137 @@ final class GestureSettings: ObservableObject {
         }
     }
 
+    func startCursorSpeedManagement() {
+        magicMouseSpeedManager.start(
+            isEnabled: magicMouseCursorSpeedEnabled,
+            targetSpeed: magicMouseCursorSpeed
+        )
+        syncCursorSpeedState()
+    }
+
+    func stopCursorSpeedManagement() {
+        magicMouseSpeedManager.stop()
+        syncCursorSpeedState()
+    }
+
+    func setMagicMouseCursorSpeedEnabled(_ enabled: Bool) {
+        magicMouseCursorSpeedEnabled = enabled
+        defaults.set(enabled, forKey: "magicMouseCursorSpeedEnabled")
+        magicMouseSpeedManager.update(
+            isEnabled: enabled,
+            targetSpeed: magicMouseCursorSpeed
+        )
+        syncSnapshot()
+        syncCursorSpeedState()
+    }
+
+    func setMagicMouseCursorSpeed(_ speed: Double, persist: Bool = true) {
+        let safeSpeed = speed.isFinite ? speed : SystemCursorSpeedController.defaultSpeed
+        let boundedSpeed = min(
+            max(safeSpeed, SystemCursorSpeedController.range.lowerBound),
+            SystemCursorSpeedController.range.upperBound
+        )
+        magicMouseCursorSpeed = boundedSpeed
+        if persist {
+            defaults.set(boundedSpeed, forKey: "magicMouseCursorSpeed")
+        }
+        magicMouseSpeedManager.update(
+            isEnabled: magicMouseCursorSpeedEnabled,
+            targetSpeed: boundedSpeed
+        )
+        syncSnapshot()
+        syncCursorSpeedState()
+    }
+
+    func resetMagicMouseCursorSpeed() {
+        setMagicMouseCursorSpeed(SystemCursorSpeedController.defaultSpeed, persist: true)
+    }
+
+    func stepMagicMouseCursorSpeed(by delta: Double) {
+        let stepped = ((magicMouseCursorSpeed + delta) * 10).rounded() / 10
+        setMagicMouseCursorSpeed(stepped, persist: true)
+    }
+
+    private func syncCursorSpeedState() {
+        isMagicMouseCursorSpeedApplied = magicMouseSpeedManager.isOverrideApplied
+        cursorTrackingSpeedError = magicMouseSpeedManager.lastError
+    }
+
+    func action(for gesture: RecognizedGesture) -> GestureAction {
+        actionOverrides[gesture] ?? gesture.defaultAction ?? .disabled
+    }
+
+    func isActionCustomized(for gesture: RecognizedGesture) -> Bool {
+        actionOverrides[gesture] != nil
+    }
+
+    var hasAnyCustomAction: Bool {
+        !actionOverrides.isEmpty
+    }
+
+    func setAction(_ action: GestureAction, for gesture: RecognizedGesture) {
+        if action == gesture.defaultAction {
+            actionOverrides.removeValue(forKey: gesture)
+        } else {
+            actionOverrides[gesture] = action
+        }
+        persistActionOverrides()
+        syncSnapshot()
+    }
+
+    func resetAction(for gesture: RecognizedGesture) {
+        guard actionOverrides.removeValue(forKey: gesture) != nil else { return }
+        persistActionOverrides()
+        syncSnapshot()
+    }
+
+    func resetAllActions() {
+        guard !actionOverrides.isEmpty else { return }
+        actionOverrides.removeAll()
+        persistActionOverrides()
+        syncSnapshot()
+    }
+
     func restoreRecommendedDefaults() {
+        isBatchUpdating = true
+        defer {
+            isBatchUpdating = false
+            syncSnapshot()
+        }
         isEnabled = true
         allowTrackpadForTesting = false
         naturalSwipeDirection = true
+        gesturePreviewEnabled = true
         sensitivity = .balanced
         threeFingerTapMiddleClick = true
         threeFingerClickMiddleClick = true
         singleFingerCenterClick = false
         singleFingerTapToClick = true
         singleFingerSideClick = false
+        sideClickSplit = .ergonomic56
         twoFingerTapRightClick = true
         twoFingerSwipeNavigation = true
+        twoFingerLeftDrag = true
         threeFingerSwipeSpaces = true
         threeFingerSwipeUpMissionControl = true
         threeFingerSwipeDownAppExpose = true
         twoFingerPinchZoom = true
         threeFingerPinchDesktopApps = true
+        resetAllActions()
     }
 
     nonisolated func currentSnapshot() -> SettingsSnapshot {
         snapshotLock.withLock { $0 }
     }
 
-    private func save(_ key: String, _ value: Bool) {
+    private func save(_ key: String, _ value: Bool, oldValue: Bool) {
+        guard value != oldValue else { return }
         defaults.set(value, forKey: key)
+        syncSnapshotIfNeeded()
+    }
+
+    private func syncSnapshotIfNeeded() {
+        guard !isBatchUpdating else { return }
         syncSnapshot()
     }
 
@@ -418,14 +673,47 @@ final class GestureSettings: ObservableObject {
             singleFingerCenterClick: singleFingerCenterClick,
             singleFingerTapToClick: singleFingerTapToClick,
             singleFingerSideClick: singleFingerSideClick,
+            sideClickRightThresholdX: sideClickSplit.thresholdX,
             twoFingerTapRightClick: twoFingerTapRightClick,
+            magicMouseCursorSpeedEnabled: magicMouseCursorSpeedEnabled,
+            magicMouseCursorSpeed: magicMouseCursorSpeed,
             twoFingerSwipeNavigation: twoFingerSwipeNavigation,
+            twoFingerLeftDrag: twoFingerLeftDrag,
             threeFingerSwipeSpaces: threeFingerSwipeSpaces,
             threeFingerSwipeUpMissionControl: threeFingerSwipeUpMissionControl,
             threeFingerSwipeDownAppExpose: threeFingerSwipeDownAppExpose,
             twoFingerPinchZoom: twoFingerPinchZoom,
-            threeFingerPinchDesktopApps: threeFingerPinchDesktopApps
+            threeFingerPinchDesktopApps: threeFingerPinchDesktopApps,
+            actionOverrides: actionOverrides
         )
         snapshotLock.withLock { $0 = updated }
+    }
+
+    private static let actionOverridesKey = "gestureActionOverrides"
+
+    private static func loadActionOverrides(from defaults: UserDefaults) -> [RecognizedGesture: GestureAction] {
+        guard let data = defaults.data(forKey: actionOverridesKey),
+              let rawMap = try? JSONDecoder().decode([String: GestureAction].self, from: data)
+        else {
+            return [:]
+        }
+        var decoded: [RecognizedGesture: GestureAction] = [:]
+        for (rawKey, value) in rawMap {
+            if let gesture = RecognizedGesture(rawValue: rawKey), value != gesture.defaultAction {
+                decoded[gesture] = value
+            }
+        }
+        return decoded
+    }
+
+    private func persistActionOverrides() {
+        if actionOverrides.isEmpty {
+            defaults.removeObject(forKey: Self.actionOverridesKey)
+            return
+        }
+        let rawMap = Dictionary(uniqueKeysWithValues: actionOverrides.map { ($0.key.rawValue, $0.value) })
+        if let data = try? JSONEncoder().encode(rawMap) {
+            defaults.set(data, forKey: Self.actionOverridesKey)
+        }
     }
 }
