@@ -133,7 +133,11 @@ final class MultitouchBridge: @unchecked Sendable {
     private(set) var isFrameworkAvailable: Bool = false
 
     init() {
-        assert(MemoryLayout<MTTouch>.stride == 96, "MTTouch 64-bit ABI stride must be 96 bytes")
+        guard MemoryLayout<MTTouch>.stride == 96 else {
+            assertionFailure("MTTouch 64-bit ABI stride must be 96 bytes")
+            isFrameworkAvailable = false
+            return
+        }
         loadMultitouchFramework()
     }
 

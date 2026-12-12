@@ -8,11 +8,11 @@ final class ZoomClickConflictTests: XCTestCase {
         let (settings, suite) = makeIsolatedSettings()
         defer { cleanupIsolatedDefaults(suiteName: suite) }
         let executor = MockActionExecutor()
-        var cursor = CGPoint(x: 400, y: 400)
+        let cursor = SendableCursorBox(CGPoint(x: 400, y: 400))
         let engine = GestureEngine(
             settings: settings,
             actionExecutor: executor,
-            cursorLocationProvider: { cursor }
+            cursorLocationProvider: { cursor.point }
         )
         var time: Double = 100.0
         let dt = 1.0 / 120.0
@@ -33,7 +33,7 @@ final class ZoomClickConflictTests: XCTestCase {
         XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 0)
 
         // Move the mouse while still holding 2 stationary fingers -> starts left-button drag
-        cursor = CGPoint(x: 408, y: 400)
+        cursor.point = CGPoint(x: 408, y: 400)
         engine.simulateTouchFrame(
             device: TouchStreamFixture.magicMouseDevice,
             touches: contacts,
@@ -86,11 +86,11 @@ final class ZoomClickConflictTests: XCTestCase {
         let (settings, suite) = makeIsolatedSettings()
         defer { cleanupIsolatedDefaults(suiteName: suite) }
         let executor = MockActionExecutor()
-        var cursor = CGPoint(x: 500, y: 500)
+        let cursor = SendableCursorBox(CGPoint(x: 500, y: 500))
         let engine = GestureEngine(
             settings: settings,
             actionExecutor: executor,
-            cursorLocationProvider: { cursor }
+            cursorLocationProvider: { cursor.point }
         )
         var time: Double = 20.0
         let dt = 1.0 / 120.0
@@ -103,7 +103,7 @@ final class ZoomClickConflictTests: XCTestCase {
             engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
             time += dt
         }
-        cursor = CGPoint(x: 510, y: 500)
+        cursor.point = CGPoint(x: 510, y: 500)
         engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
         time += dt
         XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
@@ -128,11 +128,11 @@ final class ZoomClickConflictTests: XCTestCase {
         let (settings, suite) = makeIsolatedSettings()
         defer { cleanupIsolatedDefaults(suiteName: suite) }
         let executor = MockActionExecutor()
-        var cursor = CGPoint(x: 200, y: 200)
+        let cursor = SendableCursorBox(CGPoint(x: 200, y: 200))
         let engine = GestureEngine(
             settings: settings,
             actionExecutor: executor,
-            cursorLocationProvider: { cursor }
+            cursorLocationProvider: { cursor.point }
         )
         var time: Double = 30.0
         let dt = 1.0 / 120.0
@@ -145,7 +145,7 @@ final class ZoomClickConflictTests: XCTestCase {
             engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
             time += dt
         }
-        cursor = CGPoint(x: 210, y: 200)
+        cursor.point = CGPoint(x: 210, y: 200)
         engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
         time += dt
         XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
@@ -304,11 +304,11 @@ final class ZoomClickConflictTests: XCTestCase {
         settings.setMagicMouseCursorSpeedEnabled(true)
 
         let executor = MockActionExecutor()
-        var cursor = CGPoint(x: 400, y: 400)
+        let cursor = SendableCursorBox(CGPoint(x: 400, y: 400))
         let engine = GestureEngine(
             settings: settings,
             actionExecutor: executor,
-            cursorLocationProvider: { cursor }
+            cursorLocationProvider: { cursor.point }
         )
         var time: Double = 60.0
         let dt = 1.0 / 120.0
@@ -326,7 +326,7 @@ final class ZoomClickConflictTests: XCTestCase {
             engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle, tappingIndex], timestamp: time)
             time += dt
         }
-        cursor = CGPoint(x: 422, y: 400)
+        cursor.point = CGPoint(x: 422, y: 400)
         engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [restingMiddle], timestamp: time)
 
         // 50ms gap then second rapid tap -> must still register double-tap!

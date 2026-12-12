@@ -65,11 +65,11 @@ final class FullSystemAuditTests: XCTestCase {
 
         let settings = GestureSettings(defaults: defaults)
         let executor = MockActionExecutor()
-        var cursor = CGPoint(x: 400, y: 400)
+        let cursor = SendableCursorBox(CGPoint(x: 400, y: 400))
         let engine = GestureEngine(
             settings: settings,
             actionExecutor: executor,
-            cursorLocationProvider: { cursor }
+            cursorLocationProvider: { cursor.point }
         )
         engine.isVisualizerVisible = true
 
@@ -84,7 +84,7 @@ final class FullSystemAuditTests: XCTestCase {
             engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
             time += dt
         }
-        cursor = CGPoint(x: 410, y: 400)
+        cursor.point = CGPoint(x: 410, y: 400)
         engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: twoContacts, timestamp: time)
         XCTAssertEqual(executor.count(for: .twoFingerLeftDragStart), 1)
 
@@ -165,7 +165,7 @@ final class FullSystemAuditTests: XCTestCase {
         XCTAssertEqual(speedController.speed, 5.0)
 
         let executor = AuditActionRecorder()
-        var cursor = CGPoint(x: 300, y: 300)
+        let cursor = CGPoint(x: 300, y: 300)
         let engine = GestureEngine(
             settings: settings,
             actionExecutor: executor,

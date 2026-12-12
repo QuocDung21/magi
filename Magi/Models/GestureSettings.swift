@@ -190,6 +190,9 @@ struct SettingsSnapshot: Sendable {
     var isEnabled: Bool
     var allowTrackpadForTesting: Bool
     var naturalSwipeDirection: Bool
+    var headphoneClickSoundEnabled: Bool
+    var headphoneClickSoundStyle: ClickSoundStyle
+    var headphoneClickSoundVolume: Double
     var sensitivity: SensitivityPreset
 
     // Middle Click
@@ -250,6 +253,31 @@ final class GestureSettings: ObservableObject {
         didSet {
             guard gesturePreviewEnabled != oldValue else { return }
             defaults.set(gesturePreviewEnabled, forKey: "gesturePreviewEnabled")
+        }
+    }
+
+    @Published var headphoneClickSoundEnabled: Bool {
+        didSet { save("headphoneClickSoundEnabled", headphoneClickSoundEnabled, oldValue: oldValue) }
+    }
+
+    @Published var headphoneClickSoundStyle: ClickSoundStyle {
+        didSet {
+            guard headphoneClickSoundStyle != oldValue else { return }
+            defaults.set(headphoneClickSoundStyle.rawValue, forKey: "headphoneClickSoundStyle")
+            syncSnapshotIfNeeded()
+        }
+    }
+
+    @Published var headphoneClickSoundVolume: Double {
+        didSet {
+            let clamped = min(max(headphoneClickSoundVolume, ClickSoundService.volumeRange.lowerBound), ClickSoundService.volumeRange.upperBound)
+            if clamped != headphoneClickSoundVolume {
+                headphoneClickSoundVolume = clamped
+                return
+            }
+            guard headphoneClickSoundVolume != oldValue else { return }
+            defaults.set(headphoneClickSoundVolume, forKey: "headphoneClickSoundVolume")
+            syncSnapshotIfNeeded()
         }
     }
 
@@ -346,6 +374,12 @@ final class GestureSettings: ObservableObject {
     @Published private(set) var actionOverrides: [RecognizedGesture: GestureAction]
 
     // MARK: - System
+    @Published var hasCompletedOnboarding: Bool {
+        didSet {
+            guard hasCompletedOnboarding != oldValue else { return }
+            defaults.set(hasCompletedOnboarding, forKey: "hasCompletedOnboarding")
+        }
+    }
     @Published var launchAtLogin: Bool = false
     @Published var launchAtLoginError: String?
 
@@ -420,6 +454,18 @@ final class GestureSettings: ObservableObject {
         let initialAllowTrackpad = boolOrDefault("allowTrackpadForTesting", false)
         let initialNaturalSwipe = boolOrDefault("naturalSwipeDirection", true)
         let initialGesturePreview = boolOrDefault("gesturePreviewEnabled", true)
+        let initialHeadphoneClickSound = boolOrDefault("headphoneClickSoundEnabled", false)
+        let rawClickSoundStyle = defaults.string(forKey: "headphoneClickSoundStyle") ?? ClickSoundStyle.softTick.rawValue
+        let initialClickSoundStyle = ClickSoundStyle(rawValue: rawClickSoundStyle) ?? .softTick
+        let initialClickSoundVolume: Double
+        if defaults.object(forKey: "headphoneClickSoundVolume") != nil {
+            let raw = defaults.double(forKey: "headphoneClickSoundVolume")
+            initialClickSoundVolume = raw.isFinite
+                ? min(max(raw, ClickSoundService.volumeRange.lowerBound), ClickSoundService.volumeRange.upperBound)
+                : ClickSoundService.defaultVolume
+        } else {
+            initialClickSoundVolume = ClickSoundService.defaultVolume
+        }
         let rawSensitivity = defaults.string(forKey: "sensitivity") ?? SensitivityPreset.balanced.rawValue
         let initialSensitivity = SensitivityPreset(rawValue: rawSensitivity) ?? .balanced
 
@@ -464,6 +510,9 @@ final class GestureSettings: ObservableObject {
         self.allowTrackpadForTesting = initialAllowTrackpad
         self.naturalSwipeDirection = initialNaturalSwipe
         self.gesturePreviewEnabled = initialGesturePreview
+        self.headphoneClickSoundEnabled = initialHeadphoneClickSound
+        self.headphoneClickSoundStyle = initialClickSoundStyle
+        self.headphoneClickSoundVolume = initialClickSoundVolume
         self.sensitivity = initialSensitivity
         self.magicMouseCursorSpeedEnabled = initialMagicMouseSpeedEnabled
         self.magicMouseCursorSpeed = storedMagicMouseSpeed
@@ -482,11 +531,15 @@ final class GestureSettings: ObservableObject {
         self.twoFingerPinchZoom = initial2FPinch
         self.threeFingerPinchDesktopApps = initial3FPinch
         self.actionOverrides = initialActionOverrides
+        self.hasCompletedOnboarding = boolOrDefault("hasCompletedOnboarding", false)
 
         let initialSnapshot = SettingsSnapshot(
             isEnabled: initialEnabled,
             allowTrackpadForTesting: initialAllowTrackpad,
             naturalSwipeDirection: initialNaturalSwipe,
+            headphoneClickSoundEnabled: initialHeadphoneClickSound,
+            headphoneClickSoundStyle: initialClickSoundStyle,
+            headphoneClickSoundVolume: initialClickSoundVolume,
             sensitivity: initialSensitivity,
             threeFingerTapMiddleClick: initial3FTapMiddle,
             threeFingerClickMiddleClick: initial3FClickMiddle,
@@ -629,6 +682,9 @@ final class GestureSettings: ObservableObject {
         allowTrackpadForTesting = false
         naturalSwipeDirection = true
         gesturePreviewEnabled = true
+        headphoneClickSoundEnabled = false
+        headphoneClickSoundStyle = .softTick
+        headphoneClickSoundVolume = ClickSoundService.defaultVolume
         sensitivity = .balanced
         threeFingerTapMiddleClick = true
         threeFingerClickMiddleClick = true
@@ -667,6 +723,9 @@ final class GestureSettings: ObservableObject {
             isEnabled: isEnabled,
             allowTrackpadForTesting: allowTrackpadForTesting,
             naturalSwipeDirection: naturalSwipeDirection,
+            headphoneClickSoundEnabled: headphoneClickSoundEnabled,
+            headphoneClickSoundStyle: headphoneClickSoundStyle,
+            headphoneClickSoundVolume: headphoneClickSoundVolume,
             sensitivity: sensitivity,
             threeFingerTapMiddleClick: threeFingerTapMiddleClick,
             threeFingerClickMiddleClick: threeFingerClickMiddleClick,

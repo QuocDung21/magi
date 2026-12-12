@@ -28,7 +28,7 @@
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/Magi.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Magi Dev.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/MagiTests.xctest", "id": "000000000000000000000121", "type": "wrapper.cfbundle", "index": false },
       ],
     },
@@ -37,7 +37,7 @@
     {
       "name": "Magi",
       "id": "000000000000000100000000",
-      "product": "Products/Magi.app",
+      "product": "Products/Magi Dev.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -52,7 +52,8 @@
         "COMBINE_HIDPI_IMAGES": "YES",
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_APP_SANDBOX": "NO",
-        "ENABLE_HARDENED_RUNTIME": "YES",
+        "ENABLE_HARDENED_RUNTIME[config=Debug]": "NO",
+        "ENABLE_HARDENED_RUNTIME[config=Release]": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_CFBundleDisplayName[config=Debug]": "Magi Dev",
         "INFOPLIST_KEY_CFBundleDisplayName[config=Release]": "Magi",
@@ -65,6 +66,11 @@
         ],
         "MACOSX_DEPLOYMENT_TARGET": "15.0",
         "MARKETING_VERSION": "0.0.1",
+        "OTHER_LDFLAGS[config=Debug]": [
+          "-Xlinker",
+          "-interposable",
+        ],
+        "OTHER_LDFLAGS[config=Release]": "",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Debug]": "com.sasuke.Magi.dev",
         "PRODUCT_BUNDLE_IDENTIFIER[config=Release]": "com.sasuke.Magi",
         "PRODUCT_NAME[config=Debug]": "Magi Dev",

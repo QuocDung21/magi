@@ -1,2370 +1,2537 @@
 {
-  "sourceLanguage" : "vi",
-  "strings" : {
-    "" : {
-
+  "sourceLanguage": "vi",
+  "strings": {
+    "": {
+      "shouldTranslate": false
     },
-    "—" : {
-
+    "%@": {
+      "shouldTranslate": false
     },
-    "%" : {
-
+    "%@ • %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ • %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
+    "%lld%%": {
+      "shouldTranslate": false
+    },
+    "App Exposé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Exposé"
+          }
+        }
+      }
+    },
+    "Bấm 1 ngón ở vùng giữa → Nhấp giữa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press with one finger in the center → Middle click"
+          }
+        }
+      }
+    },
+    "Bấm 3 ngón → Nhấp giữa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press with 3 fingers → Middle click"
+          }
+        }
+      }
+    },
+    "Bấm 3 ngón → Nhấp giữa (giữ và kéo)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press with 3 fingers → Middle click (hold and drag)"
+          }
+        }
+      }
+    },
+    "Bấm nút trên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click button above"
+          }
+        }
+      }
+    },
+    "Bấm vùng giữa → Nhấp giữa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press in the center → Middle click"
+          }
+        }
+      }
+    },
+    "Bật %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable %@"
+          }
+        }
+      }
+    },
+    "Bật tốc độ riêng cho Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable dedicated Magic Mouse speed"
+          }
+        }
+      }
+    },
+    "Bề mặt cảm ứng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch surface"
+          }
+        }
+      }
     },
-    "%@ • %@" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ • %2$@"
+    "Bỏ qua": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
           }
         }
       }
     },
-    "Áp dụng cho tất cả chuột, không chỉ Magic Mouse." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applies to all mice, not just Magic Mouse."
+    "CPU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
           }
         }
       }
     },
-    "App Exposé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Exposé"
+    "Cho phép thử nghiệm cử chỉ bằng Trackpad tích hợp khi chưa kết nối Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow gesture testing using the built-in Trackpad when Magic Mouse is not connected"
           }
         }
       }
     },
-    "Bấm 1 ngón ở vùng giữa → Nhấp giữa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press with one finger in the center → Middle click"
+    "Cho phép thử trên trackpad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow trackpad testing"
           }
         }
       }
     },
-    "Bấm 3 ngón → Nhấp giữa" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press with 3 fingers → Middle click"
+    "Chuyển Desktop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch desktop"
           }
         }
       }
     },
-    "Bấm 3 ngón → Nhấp giữa (giữ và kéo)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press with 3 fingers → Middle click (hold and drag)"
+    "Chuyển giữa các Desktop và ứng dụng toàn màn hình.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch between desktops and full-screen apps."
           }
         }
       }
     },
-    "Bấm vùng giữa → Nhấp giữa" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press in the center → Middle click"
+    "Chào mừng đến với Magi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Magi"
           }
         }
       }
     },
-    "Bật tốc độ riêng cho Magic Mouse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enable dedicated Magic Mouse speed"
+    "Chưa chạm ngón tay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No fingers detected"
           }
         }
       }
     },
-    "Bề mặt cảm ứng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch surface"
+    "Chưa chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
           }
         }
       }
     },
-    "Cài đặt…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings…"
+    "Chưa cấp quyền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Granted"
           }
         }
       }
     },
-    "Cảm ứng đa điểm (Multitouch)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Multitouch Sensor"
+    "Chưa ghi nhận bất thường về RAM/CPU trong phiên chạy này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No RAM or CPU anomalies detected during this session."
           }
         }
       }
     },
-    "Cân bằng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Balanced"
+    "Chưa kết nối tai nghe — tiếng click đang tạm tắt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No headphones connected — click sound is paused."
           }
         }
       }
     },
-    "Cân bằng tốc độ nhận diện và khả năng tránh thao tác nhầm." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Balances recognition speed with protection against accidental gestures."
+    "Chưa nhận diện cử chỉ nào.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No gestures recognized yet."
           }
         }
       }
     },
-    "Cần cấp quyền Trợ năng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessibility access required"
+    "Chưa phát hiện Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Magic Mouse detected"
           }
         }
       }
     },
-    "Cần thao tác rõ ràng hơn, phù hợp khi thường đặt nhiều ngón lên chuột." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requires more deliberate gestures; useful if you often rest several fingers on the mouse."
+    "Chưa tìm thấy Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse not found"
           }
         }
       }
     },
-    "Cảnh báo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anomalies"
+    "Chưa tìm thấy thiết bị cảm ứng tương thích.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No compatible touch devices found."
           }
         }
       }
     },
-    "Cấp quyền Trợ năng để Magi hoạt động" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow Accessibility access for Magi"
+    "Chạm & Kéo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap & Drag"
           }
         }
       }
     },
-    "Chậm" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slow"
+    "Chạm / bấm 3 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger tap or press"
           }
         }
       }
     },
-    "Chạm & Kéo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap & Drag"
+    "Chạm 1 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-finger tap"
           }
         }
       }
     },
-    "Chạm 1 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1-finger tap"
+    "Chạm 1 ngón theo vùng trái/phải": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left/right touch zones"
           }
         }
       }
     },
-    "Chạm 1 ngón → Nhấp trái" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1-finger tap → Left click"
+    "Chạm 1 ngón → Nhấp trái": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1-finger tap → Left click"
           }
         }
       }
     },
-    "Chạm 1 ngón theo vùng trái/phải" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left/right touch zones"
+    "Chạm 1–2 ngón để nhấp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap with 1 or 2 fingers to click"
           }
         }
       }
     },
-    "Chạm 1–2 ngón để nhấp" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap with 1 or 2 fingers to click"
+    "Chạm 1–3 ngón, vuốt Spaces & thu phóng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1–3 finger taps, Spaces swipes & zoom"
           }
         }
       }
     },
-    "Chạm 2 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-finger tap"
+    "Chạm 2 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-finger tap"
           }
         }
       }
     },
-    "Chạm 2 ngón → Nhấp phải" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-finger tap → Right click"
+    "Chạm 2 ngón → Nhấp phải": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-finger tap → Right click"
           }
         }
       }
     },
-    "Chạm 3 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger tap"
+    "Chạm 3 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger tap"
           }
         }
       }
     },
-    "Chạm 3 ngón → Nhấp giữa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger tap → Middle click"
+    "Chạm 3 ngón → Nhấp giữa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger tap → Middle click"
           }
         }
       }
     },
-    "Chạm để nhấp" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to click"
+    "Chạm hoặc bấm 3 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap or press with 3 fingers"
           }
         }
       }
     },
-    "Chạm đồng thời 2 ngón để mở menu ngữ cảnh." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap with 2 fingers at once to open the context menu."
+    "Chạm nhanh 3 ngón lên bề mặt chuột, không cần nhấn nút.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap with 3 fingers on the mouse surface without pressing the button."
           }
         }
       }
     },
-    "Chạm đồng thời 2 ngón lên bề mặt chuột." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap with 2 fingers simultaneously on the mouse surface."
+    "Chạm nhanh tại chỗ trên bề mặt chuột.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quickly tap anywhere on the mouse surface."
           }
         }
       }
     },
-    "Chạm hoặc bấm 3 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap or press with 3 fingers"
+    "Chạm vùng phải → Nhấp phải": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right-zone tap → Right click"
           }
         }
       }
     },
-    "Chạm nhanh 3 ngón lên bề mặt chuột, không cần nhấn nút." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap with 3 fingers on the mouse surface without pressing the button."
+    "Chạm vùng trái → Nhấp trái": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left-zone tap → Left click"
           }
         }
       }
     },
-    "Chạm nhanh tại chỗ để nhấp trái." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap quickly in place to left-click."
+    "Chạm để nhấp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to click"
           }
         }
       }
     },
-    "Chạm nhanh tại chỗ trên bề mặt chuột." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quickly tap anywhere on the mouse surface."
+    "Chạm đồng thời 2 ngón lên bề mặt chuột.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap with 2 fingers simultaneously on the mouse surface."
           }
         }
       }
     },
-    "Chạm nhanh tại chỗ. Bật mục này để dùng chế độ chia vùng trái/phải." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap briefly without moving. Enable this to use left/right touch zones."
+    "Chạy cùng lúc bản Dev và Release có thể gây nhân đôi thao tác chuột.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running both Dev and Release simultaneously may cause duplicate mouse actions."
           }
         }
       }
     },
-    "Chạm nhẹ để nhấp mà không cần nhấn nút chuột." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to click without pressing the mouse button."
+    "Chặt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strict"
           }
         }
       }
     },
-    "Chạm vùng phải → Nhấp phải" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right-zone tap → Right click"
+    "Chỉ dùng được một chế độ chạm 1 ngón. Chia vùng trái/phải sẽ thay chế độ nhấp trái toàn bề mặt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only one one-finger tap mode can be active. Left/right zones replace full-surface left click."
           }
         }
       }
     },
-    "Chạm vùng trái → Nhấp trái" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left-zone tap → Left click"
+    "Chờ cấp quyền Trợ năng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Accessibility access"
           }
         }
       }
     },
-    "Chặt" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strict"
+    "Chụm & Mở": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch & Spread"
           }
         }
       }
     },
-    "Chạy cùng lúc bản Dev và Release có thể gây nhân đôi thao tác chuột." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running both Dev and Release simultaneously may cause duplicate mouse actions."
+    "Chụm 2 ngón → Thu nhỏ (⌘-)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch with 2 fingers → Zoom out (⌘-)"
           }
         }
       }
     },
-    "Chỉ dùng được một chế độ chạm 1 ngón. Chia vùng trái/phải sẽ thay chế độ nhấp trái toàn bề mặt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only one one-finger tap mode can be active. Left/right zones replace full-surface left click."
+    "Chụm 3 ngón → Mở Launchpad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch with 3 fingers → Open Launchpad"
           }
         }
       }
     },
-    "Chờ cấp quyền Trợ năng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for Accessibility access"
+    "Chụm và mở ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch and spread"
           }
         }
       }
     },
-    "Cho phép thử nghiệm cử chỉ bằng Trackpad tích hợp khi chưa kết nối Magic Mouse." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow gesture testing using the built-in Trackpad when Magic Mouse is not connected"
+    "Chụm để mở Launchpad, mở rộng để hiển thị Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch to open Launchpad; spread to show the desktop."
           }
         }
       }
     },
-    "Cho phép thử trên trackpad" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow trackpad testing"
+    "Chụm/mở 2 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-finger pinch/spread"
           }
         }
       }
     },
-    "Chưa cấp quyền" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not Granted"
+    "Chụm/mở 2 ngón → Thu nhỏ/phóng to": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch/spread with 2 fingers → Zoom out/in"
           }
         }
       }
     },
-    "Chưa chạm ngón tay" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No fingers detected"
+    "Chụm/mở 3 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger pinch/spread"
           }
         }
       }
     },
-    "Chưa chạy" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stopped"
+    "Chụm/mở 3 ngón → Launchpad/Hiện Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch/spread with 3 fingers → Launchpad/Show Desktop"
           }
         }
       }
     },
-    "Chưa ghi nhận bất thường về RAM/CPU trong phiên chạy này." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No RAM or CPU anomalies detected during this session."
+    "Chụm:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinch:"
           }
         }
       }
     },
-    "Chưa nhận diện cử chỉ nào." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No gestures recognized yet."
+    "Click chuột (Mouse Click)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mouse Click"
           }
         }
       }
     },
-    "Chưa tìm thấy Magic Mouse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magic Mouse not found"
+    "Click tai nghe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphone Click"
           }
         }
       }
     },
-    "Chưa tìm thấy thiết bị cảm ứng tương thích." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No compatible touch devices found."
+    "Con trỏ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointer"
           }
         }
       }
     },
-    "Chụm & Mở" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch & Spread"
+    "Con trỏ & Pin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointer & Battery"
           }
         }
       }
     },
-    "Chụm 2 ngón → Thu nhỏ (⌘-)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch with 2 fingers → Zoom out (⌘-)"
+    "Con trỏ Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse pointer"
           }
         }
       }
     },
-    "Chụm 3 ngón → Mở Launchpad" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch with 3 fingers → Open Launchpad"
+    "Cài đặt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
           }
         }
       }
     },
-    "Chụm để mở Launchpad, mở rộng để hiển thị Desktop." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch to open Launchpad; spread to show the desktop."
+    "Cài đặt…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
           }
         }
       }
     },
-    "Chụm và mở ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch and spread"
+    "Cân bằng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
           }
         }
       }
     },
-    "Chụm và mở ngón tay" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch and spread"
+    "Cân bằng tốc độ nhận diện và khả năng tránh thao tác nhầm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balances recognition speed with protection against accidental gestures."
           }
         }
       }
     },
-    "Chụm:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch:"
+    "Cảm ứng đa điểm (Multitouch)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multitouch Sensor"
           }
         }
       }
     },
-    "Chụm/mở 2 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-finger pinch/spread"
+    "Cảnh báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anomalies"
           }
         }
       }
     },
-    "Chụm/mở 2 ngón → Thu nhỏ/phóng to" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch/spread with 2 fingers → Zoom out/in"
+    "Cấp quyền Trợ năng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grant Accessibility Access"
           }
         }
       }
     },
-    "Chụm/mở 3 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger pinch/spread"
+    "Cấp quyền Trợ năng để Magi hoạt động": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Accessibility access for Magi"
           }
         }
       }
     },
-    "Chụm/mở 3 ngón → Launchpad/Hiện Desktop" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinch/spread with 3 fingers → Launchpad/Show Desktop"
+    "Cần cấp quyền Trợ năng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility access required"
           }
         }
       }
     },
-    "Chuyển Desktop" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch desktop"
+    "Cần thao tác rõ ràng hơn, phù hợp khi thường đặt nhiều ngón lên chuột.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires more deliberate gestures; useful if you often rest several fingers on the mouse."
           }
         }
       }
     },
-    "Chuyển giữa các Desktop và ứng dụng toàn màn hình." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch between desktops and full-screen apps."
+    "Cử chỉ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestures"
           }
         }
       }
     },
-    "Con trỏ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pointer"
+    "Cử chỉ vừa nhận diện": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently recognized gestures"
           }
         }
       }
     },
-    "Con trỏ Magic Mouse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magic Mouse pointer"
+    "Cử chỉ đa điểm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-Touch Gestures"
           }
         }
       }
     },
-    "CPU" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CPU"
+    "Desktop bên phải": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Right"
           }
         }
       }
     },
-    "Cử chỉ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestures"
+    "Desktop bên trái": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space Left"
           }
         }
       }
     },
-    "Cử chỉ vừa nhận diện" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recently recognized gestures"
+    "Desktop, Mission Control, điều hướng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spaces, Mission Control, navigation"
           }
         }
       }
     },
-    "Đã cấp quyền" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Granted"
+    "Dùng Trackpad để thử nghiệm cử chỉ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Trackpad to test gestures"
           }
         }
       }
     },
-    "Đã kết nối %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected to %@"
+    "Event Tap hệ thống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Event Tap"
           }
         }
       }
     },
-    "Đã sao chép báo cáo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Report Copied"
+    "Ghi phím tắt tùy chỉnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record Custom Shortcut"
           }
         }
       }
     },
-    "Đang áp dụng cho Magic Mouse." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Currently applied to Magic Mouse."
+    "Ghi phím tắt…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record Shortcut…"
           }
         }
       }
     },
-    "Đang bật" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active"
+    "Giá trị tốc độ con trỏ không hợp lệ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pointer speed value is invalid."
           }
         }
       }
     },
-    "Đang chạm:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touching:"
+    "Giám sát RAM & Chẩn đoán": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAM Monitor & Diagnostics"
           }
         }
       }
     },
-    "Đang chạm: 1 ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touching: 1 finger"
+    "Giảm tốc độ con trỏ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease pointer speed"
           }
         }
       }
     },
-    "Đang chạy song song với %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running alongside %@"
+    "Giảm tốc độ con trỏ (-0.1)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease pointer speed (-0.1)"
           }
         }
       }
     },
-    "Đang chờ phím…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for keys…"
+    "Giữ 2 ngón → Kéo chuột trái": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold 2 fingers → Left-click drag"
           }
         }
       }
     },
-    "Đang hoạt động" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running"
+    "Giữ yên 2 ngón rồi di chuyển chuột để kéo thư mục, cửa sổ hoặc chọn văn bản không cần nhấn nút; nhấc ngón để thả.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest 2 fingers still, then move the mouse to drag folders, windows, or select text without pressing; lift a finger to drop."
           }
         }
       }
     },
-    "Đang kết nối" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecting"
+    "Hiển thị minh họa cử chỉ khi rê chuột": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show gesture preview on hover"
           }
         }
       }
     },
-    "Đang tạm dừng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paused"
+    "Hiện Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Desktop"
           }
         }
       }
     },
-    "Đang thử nghiệm với trackpad" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testing with trackpad"
+    "Hoàn toàn cục bộ trên máy Mac — không thu thập hay gửi dữ liệu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs 100% locally on your Mac — no data is collected or sent."
           }
         }
       }
     },
-    "Đặt 3 ngón lên chuột rồi nhấn để nhấp giữa hoặc giữ và kéo." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest 3 fingers on the mouse and press to middle-click or hold and drag."
+    "Hoàn tất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Started"
           }
         }
       }
     },
-    "Đặt lại cài đặt Magi và mục mở khi đăng nhập. Quyền Trợ năng và các cài đặt macOS khác không thay đổi." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resets Magi settings and its login item. Accessibility permission and other macOS settings are unchanged."
+    "Hành vi cử chỉ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesture behavior"
           }
         }
       }
     },
-    "Đặt lại cài đặt Magi và tắt mở cùng macOS. Tốc độ con trỏ và quyền Trợ năng không thay đổi." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resets Magi settings and its login item. Pointer speed and Accessibility permission remain unchanged."
+    "Hãy giữ ít nhất một phím bổ trợ (⌘, ⌥, ⌃, ⇧) hoặc phím F1–F12.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold at least one modifier key (⌘, ⌥, ⌃, ⇧) or press F1–F12."
           }
         }
       }
     },
-    "Đặt lại mặc định" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset to Default"
+    "Hướng vuốt tự nhiên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natural swipe direction"
           }
         }
       }
     },
-    "Đặt lại tất cả gán" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset All Mappings"
+    "Hệ thống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
           }
         }
       }
     },
-    "Đặt lại toàn bộ cử chỉ, phím tắt đã gán và tắt mở cùng macOS. Tốc độ con trỏ và quyền Trợ năng không thay đổi." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resets all gestures, custom action mappings, and login item. Pointer speed and Accessibility permission remain unchanged."
+    "Hỗ trợ tăng vượt giới hạn mặc định 3.0 của macOS mà không ghi đè cài đặt hệ thống.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports speeds beyond the macOS 3.0 limit without overwriting system preferences."
           }
         }
       }
     },
-    "Đặt lại tốc độ con trỏ Magic Mouse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Magic Mouse pointer speed"
+    "Hủy (Esc)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel (Esc)"
           }
         }
       }
     },
-    "Đặt lại tốc độ con trỏ Magic Mouse về mặc định (3.0)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Magic Mouse pointer speed to default (3.0)"
+    "Khôi phục mặc định": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore defaults"
           }
         }
       }
     },
-    "Đặt ngón tay lên chuột hoặc rê lên cử chỉ để xem minh họa." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Place your fingers on the mouse or hover over a gesture to preview it."
+    "Không khả dụng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
           }
         }
       }
     },
-    "Desktop bên phải" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Space Right"
+    "Không làm gì": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do Nothing"
           }
         }
       }
     },
-    "Desktop bên trái" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Space Left"
+    "Không thể cập nhật mục khởi động cùng macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't update the launch-at-login setting."
           }
         }
       }
     },
-    "Desktop, Mission Control, điều hướng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spaces, Mission Control, navigation"
+    "Không thể kết nối hệ thống HID của macOS để điều chỉnh tốc độ con trỏ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't connect to the macOS HID system to adjust pointer speed."
           }
         }
       }
     },
-    "Điều chỉnh nhận diện cử chỉ và tùy chọn khởi động." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust gesture recognition and startup options."
+    "Không thể áp dụng tốc độ con trỏ cho Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't apply the pointer speed for Magic Mouse."
           }
         }
       }
     },
-    "Điều chỉnh tốc độ con trỏ macOS và áp dụng cho tất cả chuột." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjusts macOS pointer speed for all mice."
+    "Khả dụng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available"
           }
         }
       }
     },
-    "Điều chỉnh tốc độ con trỏ, nhận diện cử chỉ và tùy chọn khởi động." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust pointer speed, gesture recognition, and startup options."
+    "Khởi động": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup"
           }
         }
       }
     },
-    "Điều hướng lịch sử trong Safari, Chrome, Arc, Finder và Xcode hoặc gán phím tắt riêng." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigate history in Safari, Chrome, Arc, Finder, and Xcode, or assign a custom shortcut."
+    "Khởi động & Đặt lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup & Reset"
           }
         }
       }
     },
-    "Điều hướng lịch sử trong Safari, Chrome, Arc, Finder và Xcode." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigate history in Safari, Chrome, Arc, Finder, and Xcode."
+    "Kiểm tra nhanh quyền Trợ năng, Event Tap và cảm biến cảm ứng đa điểm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick check of Accessibility permission, Event Tap, and Multitouch sensor."
           }
         }
       }
     },
-    "Điều hướng trình duyệt và không gian làm việc macOS bằng cử chỉ vuốt." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigate browsers and macOS workspaces with swipe gestures."
+    "Kiểu âm thanh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound Style"
           }
         }
       }
     },
-    "Điều hướng trình duyệt, chuyển Desktop hoặc gán phím tắt bất kỳ cho thao tác vuốt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigate browsers, switch Desktops, or assign any shortcut to swipe gestures."
+    "Kích hoạt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enabled"
           }
         }
       }
     },
-    "Điều khiển Magic Mouse bằng cử chỉ chạm, vuốt, chụm và gán phím tắt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Control Magic Mouse with touch, swipe, pinch gestures, and custom shortcuts."
+    "L": {
+      "shouldTranslate": false
+    },
+    "Luồng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Threads"
+          }
+        }
+      }
+    },
+    "Làm mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        }
+      }
+    },
+    "Magi": {
+      "shouldTranslate": false
+    },
+    "Magi Dev — Cài đặt Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magi Dev — Magic Mouse Settings"
           }
         }
       }
     },
-    "Điều khiển Magic Mouse bằng thao tác chạm, vuốt và chụm." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Control your Magic Mouse with taps, swipes, and pinches."
+    "Magi cần quyền Trợ năng để gửi nhấp giữa, phím tắt điều hướng và tránh xung đột giữa chạm và thu phóng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magi needs Accessibility access to send middle clicks, navigation shortcuts, and prevent tap/zoom conflicts."
           }
         }
       }
     },
-    "Độ nhạy cử chỉ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesture sensitivity"
+    "Magi cần quyền Trợ năng để gửi thao tác nhấp giữa và phím tắt điều hướng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magi needs Accessibility access to send middle-clicks and navigation shortcuts."
           }
         }
       }
     },
-    "Độ nhạy và hệ thống" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sensitivity and system"
+    "Magi đã sẵn sàng nhận diện cử chỉ đa điểm và gửi thao tác chuột trên máy Mac của bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magi is ready to recognize multi-touch gestures and enhance your Magic Mouse."
           }
         }
       }
     },
-    "Độ nhạy, hướng vuốt và thiết bị nhận cử chỉ." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sensitivity, swipe direction, and gesture devices."
+    "Magi — Cài đặt Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magi — Magic Mouse Settings"
           }
         }
       }
     },
-    "Dùng Trackpad để thử nghiệm cử chỉ" : {
-
+    "Magic Mouse • Đang hoạt động": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse • Active"
+          }
+        }
+      }
+    },
+    "Mission Control": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control"
+          }
+        }
+      }
     },
-    "Event Tap hệ thống" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System Event Tap"
+    "Môi trường & Phiên bản": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environment & Version"
           }
         }
       }
     },
-    "Ghi phím tắt tùy chỉnh" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Record Custom Shortcut"
+    "Mặc định mở App Exposé xem cửa sổ của ứng dụng đang mở.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens App Exposé by default to view windows of the current app."
           }
         }
       }
     },
-    "Ghi phím tắt…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Record Shortcut…"
+    "Mặc định mở Mission Control xem các cửa sổ và Desktop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Mission Control by default to view windows and Desktops."
           }
         }
       }
     },
-    "Giá trị tốc độ con trỏ không hợp lệ." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The pointer speed value is invalid."
+    "Mốc 3.0 là giới hạn tối đa mặc định của macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3.0 is the default maximum in macOS System Settings."
           }
         }
       }
     },
-    "Giám sát RAM & Chẩn đoán" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RAM Monitor & Diagnostics"
+    "Mở 2 ngón → Phóng to (⌘+)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread 2 fingers → Zoom in (⌘+)"
           }
         }
       }
     },
-    "Giảm tốc độ con trỏ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decrease pointer speed"
+    "Mở 3 ngón → Hiện Desktop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread 3 fingers → Show Desktop"
           }
         }
       }
     },
-    "Giảm tốc độ con trỏ (-0.1)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decrease pointer speed (-0.1)"
+    "Mở Cài đặt Trợ năng…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Accessibility Settings…"
           }
         }
       }
     },
-    "Giữ 2 ngón → Kéo chuột trái" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold 2 fingers → Left-click drag"
+    "Mở Launchpad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Launchpad"
           }
         }
       }
     },
-    "Giữ yên 2 ngón rồi di chuyển chuột để kéo thư mục, cửa sổ hoặc chọn văn bản không cần nhấn nút; nhấc ngón để thả." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest 2 fingers still, then move the mouse to drag folders, windows, or select text without pressing; lift a finger to drop."
+    "Mở Magi khi đăng nhập": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch Magi at login"
           }
         }
       }
     },
-    "Hành vi cử chỉ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesture behavior"
+    "Mở cài đặt Trợ năng…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Accessibility Settings…"
           }
         }
       }
     },
-    "Hãy giữ ít nhất một phím bổ trợ (⌘, ⌥, ⌃, ⇧) hoặc phím F1–F12." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold at least one modifier key (⌘, ⌥, ⌃, ⇧) or press F1–F12."
+    "Mở khóa cử chỉ đa điểm, tốc độ con trỏ và hiển thị pin cho Apple Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock multi-touch gestures, custom pointer speed, and battery level for Apple Magic Mouse."
           }
         }
       }
     },
-    "Hệ thống" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System"
+    "Mở liên kết trong tab mới, đóng tab hoặc kéo khung nhìn trong các ứng dụng như Figma, Blender và CAD.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open links in a new tab, close tabs, or pan in apps such as Figma, Blender, and CAD."
           }
         }
       }
     },
-    "Hiện Desktop" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Desktop"
+    "Mở rộng 2 ngón để phóng to, chụm lại để thu nhỏ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread two fingers to zoom in, pinch them together to zoom out"
           }
         }
       }
     },
-    "Hiển thị minh họa cử chỉ khi rê chuột" : {
-
+    "Mở:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread:"
+          }
+        }
+      }
     },
-    "Hiển thị mọi cửa sổ của ứng dụng hiện tại." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show all windows of the current app."
+    "Nghe thử": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
           }
         }
       }
     },
-    "Hỗ trợ tăng vượt giới hạn mặc định 3.0 của macOS mà không ghi đè cài đặt hệ thống." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supports speeds beyond the macOS 3.0 limit without overwriting system preferences."
+    "Nhạy cao": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
           }
         }
       }
     },
-    "Hướng vuốt tự nhiên" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Natural swipe direction"
+    "Nhấn chuột khi đặt 1 ngón trong vùng giữa Magic Mouse (được đánh dấu bằng khung nét đứt).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press the mouse with one finger in the center zone, marked by a dashed outline."
           }
         }
       }
     },
-    "Hủy (Esc)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel (Esc)"
+    "Nhấn tổ hợp phím muốn gán (VD: ⌘W, ⌃⇥)…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press the key combination to assign (e.g. ⌘W, ⌃⇥)…"
           }
         }
       }
     },
-    "Khả dụng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Available"
+    "Nhấn vào nhãn hành động ở mỗi cử chỉ để đổi hành động hoặc ghi phím tắt tùy chỉnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click the action badge on any gesture to reassign it or record a custom shortcut."
           }
         }
       }
     },
-    "Khởi động" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Startup"
+    "Nhấp giữa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Middle Click"
           }
         }
       }
     },
-    "Khởi động & Đặt lại" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Startup & Reset"
+    "Nhấp giữa (Middle Click)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Middle click"
           }
         }
       }
     },
-    "Khôi phục mặc định" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore defaults"
+    "Nhấp phải": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right Click"
           }
         }
       }
     },
-    "Khôi phục mặc định và tắt mở cùng macOS" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore defaults and disable launch at login"
+    "Nhấp trái": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left Click"
           }
         }
       }
     },
-    "Không khả dụng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unavailable"
+    "Nhận thao tác nhanh hơn với lực chạm nhẹ và quãng vuốt ngắn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognizes lighter touches and shorter swipes."
           }
         }
       }
     },
-    "Không làm gì" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do Nothing"
+    "Nhẹ nhàng (Soft Tick)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft Tick"
           }
         }
       }
     },
-    "Không thể áp dụng tốc độ con trỏ cho Magic Mouse." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't apply the pointer speed for Magic Mouse."
+    "Nửa trái nhấp trái, nửa phải nhấp phải (hỗ trợ gõ khi ngón kia đặt nghỉ). Bật mục này sẽ tắt chạm 1 ngón phía trên.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left zone left-clicks, right zone right-clicks (supports tapping while the other finger rests). Enabling this disables full-surface 1-finger tap."
           }
         }
       }
     },
-    "Không thể cập nhật mục khởi động cùng macOS." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't update the launch-at-login setting."
+    "Phát tiếng click khi đeo tai nghe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play click sound with headphones"
           }
         }
       }
     },
-    "Không thể kết nối hệ thống HID của macOS để điều chỉnh tốc độ con trỏ." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't connect to the macOS HID system to adjust pointer speed."
+    "Phát tiếng click nhẹ khi chạm (Tap-to-Click) trong lúc đang kết nối tai nghe, tự động tắt khi dùng loa ngoài.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a subtle click on Tap-to-Click while headphones are connected; automatically muted on speakers."
           }
         }
       }
     },
-    "Không thể lưu tốc độ con trỏ vào cài đặt macOS." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't save the pointer speed to macOS settings."
+    "Phím cơ (Thock)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mechanical Thock"
           }
         }
       }
     },
-    "Kích hoạt" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enabled"
+    "Phím tắt: %@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcut: %@…"
           }
         }
       }
     },
-    "Kiểm tra nhanh quyền Trợ năng, Event Tap và cảm biến cảm ứng đa điểm." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quick check of Accessibility permission, Event Tap, and Multitouch sensor."
+    "Phóng to (⌘+)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom In (⌘+)"
           }
         }
       }
     },
-    "L" : {
-
+    "Phóng to/thu nhỏ nội dung, mở Launchpad, hiện Desktop hoặc gán hành động riêng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom content, open Launchpad, show Desktop, or assign custom actions."
+          }
+        }
+      }
     },
-    "Làm mới" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refresh"
+    "Phải:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right:"
           }
         }
       }
     },
-    "Luồng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads"
+    "Pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
           }
         }
       }
     },
-    "Mặc định Magi chỉ nhận cử chỉ từ Magic Mouse. Bật để thử cử chỉ trên trackpad." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magi recognizes gestures from Magic Mouse by default. Enable this to test gestures on a trackpad."
+    "Pin %lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery %lld%%"
           }
         }
       }
     },
-    "Mặc định mở App Exposé xem cửa sổ của ứng dụng đang mở." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens App Exposé by default to view windows of the current app."
+    "Pin không khả dụng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery unavailable"
           }
         }
       }
     },
-    "Mặc định mở Mission Control xem các cửa sổ và Desktop." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens Mission Control by default to view windows and Desktops."
+    "Pop nhẹ (Subtle Pop)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtle Pop"
           }
         }
       }
     },
-    "macOS cần quyền Trợ năng để Magi gửi thao tác nhấp giữa và các phím tắt điều hướng." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magi needs Accessibility access to send middle-clicks and navigation shortcuts."
+    "Quay lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
           }
         }
       }
     },
-    "Magi" : {
-
+    "Quay lại (⌘[)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back (⌘[)"
+          }
+        }
+      }
     },
-    "Magi — Cài đặt Magic Mouse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magi — Magic Mouse Settings"
+    "Quyền Trợ năng (Accessibility)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility Permission"
           }
         }
       }
     },
-    "Magi — Cử chỉ cho Magic Mouse" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magi — Magic Mouse Gestures"
+    "Quét lại thiết bị.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescan devices."
           }
         }
       }
+    },
+    "R": {
+      "shouldTranslate": false
     },
-    "Magi cần quyền Trợ năng để gửi thao tác nhấp giữa và phím tắt điều hướng." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magi needs Accessibility access to send middle-clicks and navigation shortcuts."
+    "RAM thực": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Physical RAM"
           }
         }
       }
     },
-    "Magi Dev — Cài đặt Magic Mouse" : {
-
+    "Rê chuột lên từng tùy chọn để xem mô phỏng thao tác trên bề mặt Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hover over any option to preview the gesture on the Magic Mouse surface."
+          }
+        }
+      }
     },
-    "Magic Mouse • Đang hoạt động" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magic Mouse • Active"
+    "Sao chép báo cáo chẩn đoán": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Diagnostic Report"
           }
         }
       }
     },
-    "Mission Control" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mission Control"
+    "Sẽ tự áp dụng khi bạn di chuyển Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies automatically when you move your Magic Mouse."
           }
         }
       }
     },
-    "Mở 2 ngón → Phóng to (⌘+)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread 2 fingers → Zoom in (⌘+)"
+    "Theo dõi bộ nhớ thực (phys_footprint), phát hiện tăng RAM lũy tiến và xuất báo cáo chẩn đoán.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracks physical memory (phys_footprint), detects progressive RAM leaks, and exports diagnostic reports."
           }
         }
       }
     },
-    "Mở 3 ngón → Hiện Desktop" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread 3 fingers → Show Desktop"
+    "Thiết bị được nhận diện": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected devices"
           }
         }
       }
     },
-    "Mở cài đặt Trợ năng…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Accessibility Settings…"
+    "Thoát": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
           }
         }
       }
     },
-    "Mở Launchpad" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Launchpad"
+    "Thoát %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit %@"
           }
         }
       }
     },
-    "Mở liên kết trong tab mới, đóng tab hoặc kéo khung nhìn trong các ứng dụng như Figma, Blender và CAD." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open links in a new tab, close tabs, or pan in apps such as Figma, Blender, and CAD."
+    "Thu nhỏ (⌘-)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom Out (⌘-)"
           }
         }
       }
     },
-    "Mở Magi khi đăng nhập" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Launch Magi at login"
+    "Thu phóng, Launchpad, Hiện Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom, Launchpad, Show Desktop"
           }
         }
       }
     },
-    "Mở rộng 2 ngón để phóng to, chụm lại để thu nhỏ." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread two fingers to zoom in, pinch them together to zoom out"
+    "Thủy tinh (Glass Tap)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass Tap"
           }
         }
       }
     },
-    "Mở rộng để hiển thị Desktop." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread to show the desktop."
+    "Thử ngay trên chuột": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try It on Your Mouse"
           }
         }
       }
     },
-    "Mở rộng ngón tay để phóng to" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread fingers to zoom in"
+    "Thử tạm bằng Trackpad tích hợp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test using built-in Trackpad"
           }
         }
       }
     },
-    "Mở rộng ngón tay để phóng to, chụm lại để thu nhỏ trong trình duyệt, ảnh và trình soạn thảo." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread to zoom in and pinch to zoom out in browsers, images, and editors."
+    "Tiến tới": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward"
           }
         }
       }
     },
-    "Mở:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spread:"
+    "Tiến tới (⌘])": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward (⌘])"
           }
         }
       }
     },
-    "Mốc 3.0 là giới hạn tối đa mặc định của macOS." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3.0 is the default maximum in macOS System Settings."
+    "Tiếng click tai nghe đang bật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphone click sound active"
           }
         }
       }
     },
-    "Môi trường & Phiên bản" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Environment & Version"
+    "Tiếng click êm, tự tắt khi dùng loa ngoài": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtle click, auto-muted on speakers"
           }
         }
       }
     },
-    "ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fingers"
+    "Tiếp tục": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
           }
         }
       }
     },
-    "Nhấn chuột khi đặt 1 ngón trong vùng giữa Magic Mouse (được đánh dấu bằng khung nét đứt)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press the mouse with one finger in the center zone, marked by a dashed outline."
+    "Trackpad tích hợp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in Trackpad"
           }
         }
       }
     },
-    "Nhận thao tác nhanh hơn với lực chạm nhẹ và quãng vuốt ngắn." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recognizes lighter touches and shorter swipes."
+    "Trackpad • Không hoạt động": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad • Inactive"
           }
         }
       }
     },
-    "Nhấn tổ hợp phím muốn gán (VD: ⌘W, ⌃⇥)…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Press the key combination to assign (e.g. ⌘W, ⌃⇥)…"
+    "Trackpad • Đang thử nghiệm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trackpad • Testing"
           }
         }
       }
     },
-    "Nhấn vào nhãn hành động ở mỗi cử chỉ để đổi hành động hoặc ghi phím tắt tùy chỉnh." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Click the action badge on any gesture to reassign it or record a custom shortcut."
+    "Trái:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left:"
           }
         }
       }
     },
-    "Nhanh" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fast"
+    "Trạng thái hệ thống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Status"
           }
         }
       }
     },
-    "Nhấp giữa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Middle Click"
+    "Trạng thái: Đang hoạt động": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status: Active"
           }
         }
       }
     },
-    "Nhấp giữa (Middle Click)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Middle click"
+    "Tùy chọn khởi chạy cùng macOS và đặt lại cài đặt Magi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Login startup and Magi reset options."
           }
         }
       }
     },
-    "Nhấp phải" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right Click"
+    "Tăng tốc độ con trỏ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase pointer speed"
           }
         }
       }
     },
-    "Nhấp trái" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left Click"
+    "Tăng tốc độ con trỏ (+0.1)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase pointer speed (+0.1)"
           }
         }
       }
     },
-    "Nhạy cao" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High"
+    "Tạm dừng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
           }
         }
       }
     },
-    "Nửa trái để nhấp trái, nửa phải để nhấp phải. Thay cách nhấp 1 ngón trên toàn bề mặt." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the left half to left-click and the right half to right-click. Replaces one-finger tap across the whole surface."
+    "Tỉ lệ Trái / Phải:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left / Right split:"
           }
         }
       }
     },
-    "Nửa trái nhấp trái, nửa phải nhấp phải (hỗ trợ gõ khi ngón kia đặt nghỉ). Bật mục này sẽ tắt chạm 1 ngón phía trên." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left zone left-clicks, right zone right-clicks (supports tapping while the other finger rests). Enabling this disables full-surface 1-finger tap."
+    "Tốc độ con trỏ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointer speed"
           }
         }
       }
     },
-    "Nửa trái nhấp trái, nửa phải nhấp phải. Bật mục này sẽ tắt chế độ chạm 1 ngón phía trên." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the left half for left-click and the right half for right-click. Enabling this turns off the one-finger tap above."
+    "Tốc độ con trỏ Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Mouse pointer speed"
           }
         }
       }
     },
-    "Phải:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right:"
+    "Tốc độ con trỏ riêng cho Magic Mouse, tự khôi phục khi dùng chuột khác hoặc thoát Magi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dedicated pointer speed for Magic Mouse; automatically restores when using another mouse or quitting Magi."
           }
         }
       }
     },
-    "Phím tắt: %@…" : {
-
+    "Tốc độ riêng & xem % pin trực tiếp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dedicated speed & live battery %"
+          }
+        }
+      }
     },
-    "Phóng to (⌘+)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom In (⌘+)"
+    "Tự mở Magi khi đăng nhập macOS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch Magi at macOS login"
           }
         }
       }
     },
-    "Phóng to, thu nhỏ nội dung hoặc mở nhanh danh sách ứng dụng." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom content or quickly open the app launcher."
+    "Tự động mở Magi trên thanh menu khi bạn đăng nhập.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically open Magi in the menu bar when you sign in."
           }
         }
       }
     },
-    "Phóng to/thu nhỏ nội dung, mở Launchpad, hiện Desktop hoặc gán hành động riêng." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom content, open Launchpad, show Desktop, or assign custom actions."
+    "Vuốt 2 ngón trái/phải": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-finger swipe left/right"
           }
         }
       }
     },
-    "Pin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Battery"
+    "Vuốt 2 ngón trái/phải → Quay lại/tiến tới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe 2 fingers left/right → Back/forward"
           }
         }
       }
     },
-    "Quay lại (⌘[)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back (⌘[)"
+    "Vuốt 2 ngón → Quay lại (⌘[)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-finger swipe → Back (⌘[)"
           }
         }
       }
     },
-    "Quét lại thiết bị." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rescan devices."
+    "Vuốt 2 ngón → Tiến tới (⌘])": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-finger swipe → Forward (⌘])"
           }
         }
       }
     },
-    "Quyền Trợ năng (Accessibility)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessibility Permission"
+    "Vuốt 3 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe"
           }
         }
       }
     },
-    "Quyền Trợ năng và các cài đặt macOS khác không thay đổi." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessibility permission and other macOS settings are unchanged."
+    "Vuốt 3 ngón lên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe up"
           }
         }
       }
     },
-    "R" : {
-
+    "Vuốt 3 ngón lên → Mission Control": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe up → Mission Control"
+          }
+        }
+      }
     },
-    "RAM thực" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Physical RAM"
+    "Vuốt 3 ngón trái/phải": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe left/right"
           }
         }
       }
     },
-    "Rê chuột lên từng tùy chọn để xem mô phỏng thao tác trên bề mặt Magic Mouse." : {
-
+    "Vuốt 3 ngón trái/phải → Chuyển Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe left/right → Switch desktop"
+          }
+        }
+      }
     },
-    "Sao chép báo cáo chẩn đoán" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy Diagnostic Report"
+    "Vuốt 3 ngón xuống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe down"
           }
         }
       }
     },
-    "Sẽ tự áp dụng khi bạn di chuyển Magic Mouse." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applies automatically when you move your Magic Mouse."
+    "Vuốt 3 ngón xuống → App Exposé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe down → App Exposé"
           }
         }
       }
     },
-    "Tạm dừng" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paused"
+    "Vuốt 3 ngón → Desktop bên phải": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe → Desktop on the right"
           }
         }
       }
     },
-    "Tăng tốc độ con trỏ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Increase pointer speed"
+    "Vuốt 3 ngón → Desktop bên trái": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-finger swipe → Desktop on the left"
           }
         }
       }
     },
-    "Tăng tốc độ con trỏ (+0.1)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Increase pointer speed (+0.1)"
+    "Vuốt nhiều ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-finger swipes"
           }
         }
       }
     },
-    "Theo dõi bộ nhớ thực (phys_footprint), phát hiện tăng RAM lũy tiến và xuất báo cáo chẩn đoán." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tracks physical memory (phys_footprint), detects progressive RAM leaks, and exports diagnostic reports."
+    "Vuốt theo cùng chiều với cài đặt trackpad của macOS khi chuyển Desktop hoặc điều hướng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match macOS trackpad swipe direction when switching desktops or navigating."
           }
         }
       }
     },
-    "Thiết bị được nhận diện" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detected devices"
+    "Vượt mức macOS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above macOS max"
           }
         }
       }
     },
-    "Thoát %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quit %@"
+    "Xem lại hướng dẫn…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Onboarding…"
           }
         }
       }
     },
-    "Thoát Magi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quit Magi"
+    "Xóa nhật ký": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Log"
           }
         }
       }
     },
-    "Thu nhỏ (⌘-)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom Out (⌘-)"
+    "macOS cần quyền Trợ năng để Magi gửi thao tác nhấp giữa và các phím tắt điều hướng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magi needs Accessibility access to send middle-clicks and navigation shortcuts."
           }
         }
       }
     },
-    "Thu phóng, Launchpad, Hiện Desktop" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoom, Launchpad, Show Desktop"
+    "ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fingers"
           }
         }
       }
     },
-    "Tỉ lệ Trái / Phải:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left / Right split:"
+    "Âm lượng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
           }
         }
       }
     },
-    "Tiến tới" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forward"
+    "Đang bật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
           }
         }
       }
     },
-    "Tiến tới (⌘])" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forward (⌘])"
+    "Đang chạm:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touching:"
           }
         }
       }
     },
-    "Tốc độ con trỏ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pointer speed"
+    "Đang chạm: 1 ngón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touching: 1 finger"
           }
         }
       }
     },
-    "Tốc độ con trỏ macOS." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS pointer speed."
+    "Đang chạy song song với %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running alongside %@"
           }
         }
       }
     },
-    "Tốc độ con trỏ Magic Mouse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Magic Mouse pointer speed"
+    "Đang chờ kết nối": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for device"
           }
         }
       }
     },
-    "Tốc độ con trỏ riêng cho Magic Mouse, tự khôi phục khi dùng chuột khác hoặc thoát Magi." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dedicated pointer speed for Magic Mouse; automatically restores when using another mouse or quitting Magi."
+    "Đang chờ phím…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for keys…"
           }
         }
       }
     },
-    "Trackpad • Đang thử nghiệm" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trackpad • Testing"
+    "Đang hoạt động": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
           }
         }
       }
     },
-    "Trackpad • Không hoạt động" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trackpad • Inactive"
+    "Đang kết nối": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting"
           }
         }
       }
     },
-    "Trackpad tích hợp" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Built-in Trackpad"
+    "Đang kết nối tai nghe — tiếng click đang bật.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphones connected — click sound is active."
           }
         }
       }
     },
-    "Trái:" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left:"
+    "Đang kết nối tai nghe: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphones connected: %@"
           }
         }
       }
     },
-    "Trạng thái hệ thống" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System Status"
+    "Đang thử nghiệm với trackpad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing with trackpad"
           }
         }
       }
     },
-    "Tự động mở Magi trên thanh menu khi bạn đăng nhập." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatically open Magi in the menu bar when you sign in."
+    "Đang thử với Trackpad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testing with Trackpad"
           }
         }
       }
     },
-    "Tùy chọn khởi chạy cùng macOS và đặt lại cài đặt Magi." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Login startup and Magi reset options."
+    "Đang tạm dừng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
           }
         }
       }
     },
-    "Vùng trái/phải" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left/right zones"
+    "Đang áp dụng cho Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currently applied to Magic Mouse."
           }
         }
       }
     },
-    "Vuốt 2 ngón → Quay lại (⌘[)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-finger swipe → Back (⌘[)"
+    "Điều hướng lịch sử trong Safari, Chrome, Arc, Finder và Xcode hoặc gán phím tắt riêng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigate history in Safari, Chrome, Arc, Finder, and Xcode, or assign a custom shortcut."
           }
         }
       }
     },
-    "Vuốt 2 ngón → Tiến tới (⌘])" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-finger swipe → Forward (⌘])"
+    "Điều hướng trình duyệt, chuyển Desktop hoặc gán phím tắt bất kỳ cho thao tác vuốt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigate browsers, switch Desktops, or assign any shortcut to swipe gestures."
           }
         }
       }
     },
-    "Vuốt 2 ngón trái/phải" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2-finger swipe left/right"
+    "Điều khiển Magic Mouse bằng cử chỉ chạm, vuốt, chụm và gán phím tắt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control Magic Mouse with touch, swipe, pinch gestures, and custom shortcuts."
           }
         }
       }
     },
-    "Vuốt 2 ngón trái/phải → Quay lại/tiến tới" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Swipe 2 fingers left/right → Back/forward"
+    "Đã cấp quyền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granted"
           }
         }
       }
     },
-    "Vuốt 3 ngón → Desktop bên phải" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe → Desktop on the right"
+    "Đã cấp quyền Trợ năng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility Granted"
           }
         }
       }
     },
-    "Vuốt 3 ngón → Desktop bên trái" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe → Desktop on the left"
+    "Đã sao chép báo cáo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report Copied"
           }
         }
       }
     },
-    "Vuốt 3 ngón lên" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe up"
+    "Đặt 3 ngón lên chuột rồi nhấn để nhấp giữa hoặc giữ và kéo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest 3 fingers on the mouse and press to middle-click or hold and drag."
           }
         }
       }
     },
-    "Vuốt 3 ngón lên → Mission Control" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe up → Mission Control"
+    "Đặt lại mặc định": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Default"
           }
         }
       }
     },
-    "Vuốt 3 ngón trái/phải" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe left/right"
+    "Đặt lại toàn bộ cử chỉ, phím tắt đã gán và tắt mở cùng macOS. Tốc độ con trỏ và quyền Trợ năng không thay đổi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resets all gestures, custom action mappings, and login item. Pointer speed and Accessibility permission remain unchanged."
           }
         }
       }
     },
-    "Vuốt 3 ngón trái/phải → Chuyển Desktop" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe left/right → Switch desktop"
+    "Đặt lại tất cả gán": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset All Mappings"
           }
         }
       }
     },
-    "Vuốt 3 ngón xuống" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe down"
+    "Đặt lại tốc độ con trỏ Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Magic Mouse pointer speed"
           }
         }
       }
     },
-    "Vuốt 3 ngón xuống → App Exposé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-finger swipe down → App Exposé"
+    "Đặt lại tốc độ con trỏ Magic Mouse về mặc định (3.0)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Magic Mouse pointer speed to default (3.0)"
           }
         }
       }
     },
-    "Vuốt lịch sử trong Safari, Chrome, Arc, Finder và Xcode." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigate history in Safari, Chrome, Arc, Finder, and Xcode."
+    "Đặt ngón tay lên chuột hoặc rê lên cử chỉ để xem minh họa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place your fingers on the mouse or hover over a gesture to preview it."
           }
         }
       }
     },
-    "Vượt mức macOS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Above macOS max"
+    "Đặt ngón tay lên mặt chuột hoặc rê vào từng mục để xem minh họa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place your fingers on the mouse or hover over an item to preview."
           }
         }
       }
     },
-    "Vuốt nhiều ngón" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Multi-finger swipes"
+    "Để sau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
           }
         }
       }
     },
-    "Vuốt theo cùng chiều với cài đặt trackpad của macOS khi chuyển Desktop hoặc điều hướng." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Match macOS trackpad swipe direction when switching desktops or navigating."
+    "Đổi Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch Desktop"
           }
         }
       }
     },
-    "Xem các cửa sổ đang mở và các Desktop." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View open windows and desktops."
+    "Độ nhạy cử chỉ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesture sensitivity"
           }
         }
       }
     },
-    "Xóa nhật ký" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear Log"
+    "Độ nhạy, hướng vuốt và thiết bị nhận cử chỉ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitivity, swipe direction, and gesture devices."
           }
         }
       }
+    },
+    "—": {
+      "shouldTranslate": false
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

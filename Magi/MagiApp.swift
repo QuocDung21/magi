@@ -11,6 +11,8 @@ final class AppState {
     let siblingMonitor = SiblingInstanceMonitor()
     private var settingsWindow: NSWindow?
     private var settingsWindowCloseObserver: NSObjectProtocol?
+    private var onboardingWindow: NSWindow?
+    private var onboardingWindowCloseObserver: NSObjectProtocol?
 
     private init() {
         let gestureSettings = GestureSettings()
@@ -36,7 +38,10 @@ final class AppState {
                 settings: settings,
                 engine: engine,
                 resourceMonitor: resourceMonitor,
-                siblingMonitor: siblingMonitor
+                siblingMonitor: siblingMonitor,
+                onShowOnboarding: { [weak self] in
+                    self?.showOnboardingWindow()
+                }
             )
             let hostingController = NSHostingController(rootView: rootView)
             let window = NSWindow(contentViewController: hostingController)
@@ -56,7 +61,7 @@ final class AppState {
                 queue: .main
             ) { [weak self] _ in
                 Task { @MainActor [weak self] in
-                    self?.engine.isVisualizerVisible = false
+                    self?.updateVisualizerVisibility(closing: window)
                 }
             }
         }
@@ -71,21 +76,76 @@ final class AppState {
             self?.resourceMonitor.noteFirstSettingsWindowOpen()
         }
     }
+
+    func showOnboardingWindow() {
+        if onboardingWindow == nil {
+            let rootView = OnboardingView(
+                settings: settings,
+                engine: engine,
+                onFinish: { [weak self] openSettings in
+                    self?.closeOnboardingWindow()
+                    if openSettings {
+                        self?.showSettingsWindow()
+                    }
+                }
+            )
+            let hostingController = NSHostingController(rootView: rootView)
+            let window = NSWindow(contentViewController: hostingController)
+            window.title = ""
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            window.setContentSize(NSSize(width: 620, height: 460))
+            window.isReleasedWhenClosed = false
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            window.center()
+            onboardingWindow = window
+            onboardingWindowCloseObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.willCloseNotification,
+                object: window,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.updateVisualizerVisibility(closing: window)
+                }
+            }
+        }
+
+        engine.isVisualizerVisible = true
+        NSApplication.shared.activate()
+        onboardingWindow?.makeKeyAndOrderFront(nil)
+        onboardingWindow?.orderFrontRegardless()
+    }
+
+    func closeOnboardingWindow() {
+        onboardingWindow?.close()
+    }
+
+    private func updateVisualizerVisibility(closing closingWindow: NSWindow) {
+        let settingsVisible = (settingsWindow != closingWindow) && (settingsWindow?.isVisible == true)
+        let onboardingVisible = (onboardingWindow != closingWindow) && (onboardingWindow?.isVisible == true)
+        engine.isVisualizerVisible = settingsVisible || onboardingVisible
+    }
 }
 
 final class MagiAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        HotReloadSupport.loadIfAvailable()
         let state = AppState.shared
         state.engine.start()
         state.settings.startCursorSpeedManagement()
         state.startResourceMonitoring()
         state.siblingMonitor.start()
 
-        // Automatically open Settings on first launch if Accessibility is not yet trusted
-        if !state.engine.isAccessibilityGranted {
+        // First launch: show interactive Onboarding; subsequent launches open Settings if Accessibility is missing
+        if !state.settings.hasCompletedOnboarding {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                state.showOnboardingWindow()
+            }
+        } else if !state.engine.isAccessibilityGranted {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 state.showSettingsWindow()
-        }
+            }
         }
     }
 

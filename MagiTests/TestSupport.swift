@@ -4,6 +4,21 @@ import Foundation
 import XCTest
 import os
 
+// MARK: - Thread-Safe Cursor Position Box for Sendable Test Closures
+
+final class SendableCursorBox: @unchecked Sendable {
+    private let lock: OSAllocatedUnfairLock<CGPoint>
+
+    init(_ initial: CGPoint) {
+        self.lock = OSAllocatedUnfairLock(initialState: initial)
+    }
+
+    var point: CGPoint {
+        get { lock.withLock { $0 } }
+        set { lock.withLock { $0 = newValue } }
+    }
+}
+
 // MARK: - Kernel Mach VM Memory Footprint Inspector
 
 enum MemoryInspector {

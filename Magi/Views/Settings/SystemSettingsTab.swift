@@ -1,0 +1,211 @@
+import AppKit
+import SwiftUI
+
+extension SettingsView {
+    // MARK: - Tab 3: System
+    var systemTabContent: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            systemStatusSection
+            resourceDiagnosticsSection
+            startupSettingsSection
+        }
+        .onAppear {
+            refreshResourceDiagnostics()
+        }
+    }
+
+    private var resourceDiagnosticsSection: some View {
+        SettingsSection(
+            title: "Giám sát RAM & Chẩn đoán",
+            description: "Theo dõi bộ nhớ thực (phys_footprint), phát hiện tăng RAM lũy tiến và xuất báo cáo chẩn đoán."
+        ) {
+            if let snapshot = resourceSnapshot {
+                HStack(spacing: 12) {
+                    DiagnosticMetricBadge(
+                        title: "RAM thực",
+                        value: String(format: "%.1f MB", snapshot.physFootprintMB)
+                    )
+                    DiagnosticMetricBadge(
+                        title: "CPU",
+                        value: String(format: "%.1f%%", snapshot.cpuPercent)
+                    )
+                    DiagnosticMetricBadge(
+                        title: "Luồng",
+                        value: "\(snapshot.threadCount)"
+                    )
+                    DiagnosticMetricBadge(
+                        title: "Cảnh báo",
+                        value: "\(resourceEvents.count)"
+                    )
+                }
+            }
+
+            if resourceEvents.isEmpty {
+                Text("Chưa ghi nhận bất thường về RAM/CPU trong phiên chạy này.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(resourceEvents.prefix(5)) { event in
+                        HStack(alignment: .top, spacing: 6) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(.orange)
+                                .padding(.top, 2)
+                            Text(event.summary)
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+
+            Divider()
+
+            HStack(spacing: 8) {
+                Button {
+                    refreshResourceDiagnostics()
+                } label: {
+                    Label("Làm mới", systemImage: "arrow.clockwise")
+                }
+                .controlSize(.small)
+
+                Button {
+                    copyDiagnosticReport()
+                } label: {
+                    Label(
+                        didCopyDiagnostics ? "Đã sao chép báo cáo" : "Sao chép báo cáo chẩn đoán",
+                        systemImage: didCopyDiagnostics ? "checkmark" : "doc.on.doc"
+                    )
+                }
+                .controlSize(.small)
+
+                Spacer()
+
+                if !resourceEvents.isEmpty {
+                    Button("Xóa nhật ký") {
+                        resourceMonitor?.clearRecentEvents()
+                        refreshResourceDiagnostics()
+                    }
+                    .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    private func refreshResourceDiagnostics() {
+        guard let resourceMonitor else { return }
+        resourceSnapshot = resourceMonitor.captureSnapshot()
+        resourceEvents = resourceMonitor.recentEvents()
+    }
+
+    private func copyDiagnosticReport() {
+        guard let resourceMonitor else { return }
+        let report = resourceMonitor.generateDiagnosticReport()
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(report, forType: .string)
+        didCopyDiagnostics = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            didCopyDiagnostics = false
+        }
+    }
+
+    private var systemStatusSection: some View {
+        SettingsSection(
+            title: "Trạng thái hệ thống",
+            description: "Kiểm tra nhanh quyền Trợ năng, Event Tap và cảm biến cảm ứng đa điểm."
+        ) {
+            StatusDiagnosticRow(
+                title: "Quyền Trợ năng (Accessibility)",
+                isReady: engine.isAccessibilityGranted,
+                readyText: "Đã cấp quyền",
+                notReadyText: "Chưa cấp quyền"
+            )
+            Divider()
+            StatusDiagnosticRow(
+                title: "Event Tap hệ thống",
+                isReady: engine.isEventTapRunning,
+                readyText: "Đang hoạt động",
+                notReadyText: "Chưa chạy"
+            )
+            Divider()
+            StatusDiagnosticRow(
+                title: "Cảm ứng đa điểm (Multitouch)",
+                isReady: engine.isMultitouchAvailable,
+                readyText: "Khả dụng",
+                notReadyText: "Không khả dụng"
+            )
+            Divider()
+            HStack {
+                Text("Môi trường & Phiên bản")
+                    .font(.subheadline)
+                Spacer()
+                Text("\(AppEnvironment.current.versionSummary) • \(AppEnvironment.current.bundleIdentifier)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var startupSettingsSection: some View {
+        SettingsSection(
+            title: "Khởi động & Đặt lại",
+            description: "Tùy chọn khởi chạy cùng macOS và đặt lại cài đặt Magi."
+        ) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Mở Magi khi đăng nhập")
+                        .font(.subheadline.weight(.medium))
+                    Text("Tự động mở Magi trên thanh menu khi bạn đăng nhập.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { settings.launchAtLogin },
+                        set: { settings.setLaunchAtLogin($0) }
+                    )
+                )
+                .toggleStyle(.switch)
+                .labelsHidden()
+            }
+
+            if let error = settings.launchAtLoginError {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Không thể cập nhật mục khởi động cùng macOS.")
+                    Text(error)
+                }
+                .font(.caption)
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Button("Khôi phục mặc định") {
+                        settings.restoreRecommendedDefaults()
+                        settings.setLaunchAtLogin(false)
+                    }
+                    .controlSize(.small)
+
+                    if let onShowOnboarding {
+                        Button("Xem lại hướng dẫn…") {
+                            onShowOnboarding()
+                        }
+                        .controlSize(.small)
+                    }
+                }
+
+                Text("Đặt lại toàn bộ cử chỉ, phím tắt đã gán và tắt mở cùng macOS. Tốc độ con trỏ và quyền Trợ năng không thay đổi.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}

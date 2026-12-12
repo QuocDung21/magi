@@ -75,6 +75,7 @@ final class GestureEngine: ObservableObject {
 
     private let multitouchBridge = MultitouchBridge()
     private let eventTapManager = EventTapManager()
+    let clickSoundService = ClickSoundService()
     private let actionExecutor: any GestureActionPerforming
     private let cursorLocationProvider: @Sendable () -> CGPoint
 
@@ -179,6 +180,7 @@ final class GestureEngine: ObservableObject {
 
     deinit {
         permissionPollTask?.cancel()
+        clickSoundService.stop()
         multitouchBridge.stop()
         eventTapManager.stop()
     }
@@ -186,6 +188,7 @@ final class GestureEngine: ObservableObject {
     func start() {
         refreshPermissionsAndEventTap()
         multitouchBridge.start()
+        clickSoundService.start()
 
         permissionPollTask?.cancel()
         permissionPollTask = Task { @MainActor [weak self] in
@@ -214,6 +217,7 @@ final class GestureEngine: ObservableObject {
         }
         multitouchBridge.stop()
         eventTapManager.stop()
+        clickSoundService.stop()
         isEventTapRunning = false
     }
 
@@ -883,11 +887,39 @@ final class GestureEngine: ObservableObject {
         }
 
         if let triggeredGesture {
-            actionExecutor.perform(triggeredGesture, action: snapshot.actionOverrides[triggeredGesture])
+            let overrideAction = snapshot.actionOverrides[triggeredGesture]
+            if snapshot.headphoneClickSoundEnabled,
+               Self.shouldPlayTapClickSound(for: triggeredGesture, overrideAction: overrideAction) {
+                clickSoundService.playTapClickIfHeadphonesConnected(
+                    style: snapshot.headphoneClickSoundStyle,
+                    volume: snapshot.headphoneClickSoundVolume
+                )
+            }
+            actionExecutor.perform(triggeredGesture, action: overrideAction)
         }
 
         if shouldScheduleFlush {
             scheduleCoalescedUIFlush()
+        }
+    }
+
+    nonisolated static func shouldPlayTapClickSound(
+        for gesture: RecognizedGesture,
+        overrideAction: GestureAction?
+    ) -> Bool {
+        if case .disabled = overrideAction {
+            return false
+        }
+        switch gesture {
+        case .tapLeftClick,
+             .sideClickLeft,
+             .tapRightClick,
+             .sideClickRight,
+             .tapMiddleClick,
+             .twoFingerLeftDragStart:
+            return true
+        default:
+            return false
         }
     }
 
