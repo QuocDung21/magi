@@ -6,6 +6,7 @@ extension SettingsView {
     var systemTabContent: some View {
         VStack(alignment: .leading, spacing: 18) {
             languageSettingsSection
+            updateSettingsSection
             systemStatusSection
             resourceDiagnosticsSection
             startupSettingsSection
@@ -38,6 +39,130 @@ extension SettingsView {
                 .labelsHidden()
                 .frame(width: 170)
             }
+        }
+    }
+
+    private var updateSettingsSection: some View {
+        SettingsSection(
+            title: "Cập nhật ứng dụng",
+            description: "Kiểm tra và tải phiên bản mới của Magi từ GitHub Releases."
+        ) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Phiên bản hiện tại: \(AppEnvironment.current.versionSummary)")
+                            .font(.subheadline.weight(.medium))
+                        updateStatusLabel
+                    }
+
+                    Spacer()
+
+                    Button {
+                        updateChecker.checkForUpdates(userInitiated: true)
+                    } label: {
+                        if case .checking = updateChecker.status {
+                            HStack(spacing: 6) {
+                                ProgressView()
+                                    .controlSize(.small)
+                                Text("Đang kiểm tra…")
+                            }
+                        } else {
+                            Label("Kiểm tra cập nhật", systemImage: "arrow.triangle.2.circlepath")
+                        }
+                    }
+                    .controlSize(.small)
+                    .disabled(updateChecker.status == .checking)
+                }
+
+                if case .available(let info) = updateChecker.status {
+                    Divider()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.down.circle.fill")
+                                .foregroundStyle(Color.accentColor)
+                            Text("Có phiên bản mới: \(info.releaseName)")
+                                .font(.subheadline.weight(.semibold))
+                        }
+
+                        if !info.releaseNotes.isEmpty {
+                            Text(info.releaseNotes)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(4)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        HStack(spacing: 8) {
+                            Button {
+                                updateChecker.openDownloadPage()
+                            } label: {
+                                Label("Tải bản cập nhật…", systemImage: "arrow.down.to.line")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+
+                            Button("Xem ghi chú phát hành") {
+                                updateChecker.openReleaseNotesPage()
+                            }
+                            .controlSize(.small)
+                        }
+                    }
+                }
+
+                Divider()
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Tự kiểm tra cập nhật khi mở Magi")
+                            .font(.subheadline.weight(.medium))
+                        Text("Kiểm tra nhẹ tối đa 1 lần mỗi 24 giờ và thông báo trên thanh menu khi có bản mới.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Toggle("", isOn: $updateChecker.autoCheckEnabled)
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var updateStatusLabel: some View {
+        switch updateChecker.status {
+        case .idle:
+            Text("Nhấn \"Kiểm tra cập nhật\" để kiểm tra bản mới trên GitHub.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .checking:
+            Text("Đang kết nối GitHub Releases…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .upToDate(let latest):
+            HStack(spacing: 5) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.green)
+                Text("Bạn đang dùng phiên bản mới nhất (\(latest)).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        case .available(let info):
+            HStack(spacing: 5) {
+                Image(systemName: "sparkles")
+                    .font(.caption2)
+                    .foregroundStyle(Color.accentColor)
+                Text("Đã có bản cập nhật \(info.versionTag).")
+                    .font(.caption)
+                    .foregroundStyle(Color.accentColor)
+            }
+        case .failed(let message):
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

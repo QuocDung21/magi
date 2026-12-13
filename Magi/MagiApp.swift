@@ -9,6 +9,7 @@ final class AppState {
     let engine: GestureEngine
     let resourceMonitor = ResourceMonitor()
     let siblingMonitor = SiblingInstanceMonitor()
+    let updateChecker = UpdateChecker()
     private var settingsWindow: NSWindow?
     private var settingsWindowCloseObserver: NSObjectProtocol?
     private var onboardingWindow: NSWindow?
@@ -41,6 +42,7 @@ final class AppState {
                 settings: settings,
                 engine: engine,
                 resourceMonitor: resourceMonitor,
+                updateChecker: updateChecker,
                 onShowOnboarding: { [weak self] in
                     self?.showOnboardingWindow()
                 }
@@ -148,6 +150,10 @@ final class MagiAppDelegate: NSObject, NSApplicationDelegate {
         state.startResourceMonitoring()
         state.siblingMonitor.start()
 
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+            state.updateChecker.checkOnLaunchIfNeeded()
+        }
+
         // First launch: show interactive Onboarding; subsequent launches open Settings only if Accessibility is needed and missing
         if !state.settings.hasCompletedOnboarding {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
@@ -189,6 +195,7 @@ struct MagiApp: App {
             MenuBarView(
                 settings: settings,
                 engine: appState.engine,
+                updateChecker: appState.updateChecker,
                 onOpenSettings: {
                     appState.showSettingsWindow()
                 }

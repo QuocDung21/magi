@@ -5,12 +5,17 @@ struct MenuBarView: View {
     @ObserveInjection private var forceRedraw
     @ObservedObject var settings: GestureSettings
     @ObservedObject var engine: GestureEngine
+    @ObservedObject var updateChecker: UpdateChecker = UpdateChecker()
     let onOpenSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             headerSection
             deviceStatusCard
+
+            if let availableUpdate = updateChecker.availableUpdate {
+                updateAvailableBanner(availableUpdate)
+            }
 
             if settings.requiresAccessibility && !engine.isAccessibilityGranted {
                 accessibilityBanner
@@ -137,6 +142,40 @@ struct MenuBarView: View {
     }
 
     // MARK: - Warning Banners
+    private func updateAvailableBanner(_ info: ReleaseUpdateInfo) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Có bản cập nhật mới")
+                    .font(.caption.weight(.semibold))
+                Text(info.versionTag)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 6)
+
+            Button("Tải về") {
+                updateChecker.openDownloadPage()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.mini)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.accentColor.opacity(0.10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.24), lineWidth: 0.5)
+                )
+        )
+    }
+
     private var accessibilityBanner: some View {
         VStack(alignment: .leading, spacing: 7) {
             Label("Cần cấp quyền Trợ năng", systemImage: "exclamationmark.shield.fill")

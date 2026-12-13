@@ -3312,6 +3312,342 @@
           }
         }
       }
+    },
+    "Cập nhật ứng dụng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Updates"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật ứng dụng"
+          }
+        }
+      }
+    },
+    "Kiểm tra và tải phiên bản mới của Magi từ GitHub Releases.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for and download new versions of Magi from GitHub Releases."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra và tải phiên bản mới của Magi từ GitHub Releases."
+          }
+        }
+      }
+    },
+    "Phiên bản hiện tại: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current version: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản hiện tại: %@"
+          }
+        }
+      }
+    },
+    "Đang kiểm tra…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra…"
+          }
+        }
+      }
+    },
+    "Kiểm tra cập nhật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "Có phiên bản mới: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New version available: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có phiên bản mới: %@"
+          }
+        }
+      }
+    },
+    "Tải bản cập nhật…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Update…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải bản cập nhật…"
+          }
+        }
+      }
+    },
+    "Xem ghi chú phát hành": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Release Notes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem ghi chú phát hành"
+          }
+        }
+      }
+    },
+    "Tự kiểm tra cập nhật khi mở Magi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically check for updates on launch"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự kiểm tra cập nhật khi mở Magi"
+          }
+        }
+      }
+    },
+    "Kiểm tra nhẹ tối đa 1 lần mỗi 24 giờ và thông báo trên thanh menu khi có bản mới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks lightly at most once every 24 hours and notifies in the menu bar when an update is available."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra nhẹ tối đa 1 lần mỗi 24 giờ và thông báo trên thanh menu khi có bản mới."
+          }
+        }
+      }
+    },
+    "Nhấn \"Kiểm tra cập nhật\" để kiểm tra bản mới trên GitHub.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click \"Check for Updates\" to check GitHub for a new release."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấn \"Kiểm tra cập nhật\" để kiểm tra bản mới trên GitHub."
+          }
+        }
+      }
+    },
+    "Đang kết nối GitHub Releases…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to GitHub Releases…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kết nối GitHub Releases…"
+          }
+        }
+      }
+    },
+    "Bạn đang dùng phiên bản mới nhất (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are up to date (%@)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang dùng phiên bản mới nhất (%@)."
+          }
+        }
+      }
+    },
+    "Đã có bản cập nhật %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update %@ is available."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã có bản cập nhật %@."
+          }
+        }
+      }
+    },
+    "Có bản cập nhật mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update available"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có bản cập nhật mới"
+          }
+        }
+      }
+    },
+    "Tải về": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải về"
+          }
+        }
+      }
+    },
+    "Không đọc được địa chỉ tải bản cập nhật.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not parse the update download URL."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được địa chỉ tải bản cập nhật."
+          }
+        }
+      }
+    },
+    "Địa chỉ kiểm tra cập nhật không hợp lệ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid update check URL."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ kiểm tra cập nhật không hợp lệ."
+          }
+        }
+      }
+    },
+    "Phản hồi từ máy chủ cập nhật không hợp lệ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid response from update server."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phản hồi từ máy chủ cập nhật không hợp lệ."
+          }
+        }
+      }
+    },
+    "Không thể kiểm tra cập nhật (HTTP %lld).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not check for updates (HTTP %lld)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể kiểm tra cập nhật (HTTP %lld)."
+          }
+        }
+      }
+    },
+    "Chưa có bản phát hành nào trên GitHub.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No releases published on GitHub yet."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có bản phát hành nào trên GitHub."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

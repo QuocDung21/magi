@@ -30,6 +30,7 @@ struct SettingsView: View {
     @ObservedObject var settings: GestureSettings
     @ObservedObject var engine: GestureEngine
     var resourceMonitor: ResourceMonitor? = nil
+    @ObservedObject var updateChecker: UpdateChecker = UpdateChecker()
     var onShowOnboarding: (() -> Void)? = nil
     @State private var selectedTab: SettingsTab = .gestures
     @State private var hoveredTab: SettingsTab?
