@@ -62,6 +62,7 @@ struct OnboardingView: View {
             }
         }
         .frame(width: 620, height: 460)
+        .environment(\.locale, settings.appLanguage.locale)
         .onAppear {
             engine.isVisualizerVisible = true
         }

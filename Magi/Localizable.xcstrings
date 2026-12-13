@@ -2531,6 +2531,182 @@
     },
     "—": {
       "shouldTranslate": false
+    },
+    "Ngôn ngữ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngôn ngữ"
+          }
+        }
+      }
+    },
+    "Chọn ngôn ngữ hiển thị cho Magi, áp dụng ngay lập tức không cần khởi động lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the display language for Magi. Changes apply immediately without restarting."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn ngôn ngữ hiển thị cho Magi, áp dụng ngay lập tức không cần khởi động lại."
+          }
+        }
+      }
+    },
+    "Ngôn ngữ giao diện": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface language"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngôn ngữ giao diện"
+          }
+        }
+      }
+    },
+    "Hỗ trợ Tiếng Việt, English hoặc tự động theo ngôn ngữ macOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports Vietnamese, English, or follows macOS system language."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỗ trợ Tiếng Việt, English hoặc tự động theo ngôn ngữ macOS."
+          }
+        }
+      }
+    },
+    "Theo hệ thống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow System"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo hệ thống"
+          }
+        }
+      }
+    },
+    "Tốc độ riêng, không cần quyền Trợ năng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dedicated speed, no Accessibility needed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tốc độ riêng, không cần quyền Trợ năng"
+          }
+        }
+      }
+    },
+    "Đang áp dụng cho Magic Mouse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active for Magic Mouse"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang áp dụng cho Magic Mouse"
+          }
+        }
+      }
+    },
+    "Tạm khôi phục (đang dùng chuột khác)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused (another mouse is active)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm khôi phục (đang dùng chuột khác)"
+          }
+        }
+      }
+    },
+    "Chờ Magic Mouse kết nối": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Magic Mouse"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chờ Magic Mouse kết nối"
+          }
+        }
+      }
+    },
+    "Tạm khôi phục tốc độ macOS khi dùng chuột khác.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temporarily restored macOS speed while using another mouse."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm khôi phục tốc độ macOS khi dùng chuột khác."
+          }
+        }
+      }
+    },
+    "Sẽ tự áp dụng khi bạn kết nối hoặc di chuyển Magic Mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will apply automatically when you connect or move Magic Mouse."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẽ tự áp dụng khi bạn kết nối hoặc di chuyển Magic Mouse."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

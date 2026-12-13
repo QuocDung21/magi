@@ -16,11 +16,11 @@ enum ClickSoundStyle: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .softTick: return String(localized: "Nhẹ nhàng (Soft Tick)")
-        case .magicClick: return String(localized: "Click chuột (Mouse Click)")
-        case .mechanical: return String(localized: "Phím cơ (Thock)")
-        case .glassTap: return String(localized: "Thủy tinh (Glass Tap)")
-        case .pop: return String(localized: "Pop nhẹ (Subtle Pop)")
+        case .softTick: return AppLanguage.localized("Nhẹ nhàng (Soft Tick)")
+        case .magicClick: return AppLanguage.localized("Click chuột (Mouse Click)")
+        case .mechanical: return AppLanguage.localized("Phím cơ (Thock)")
+        case .glassTap: return AppLanguage.localized("Thủy tinh (Glass Tap)")
+        case .pop: return AppLanguage.localized("Pop nhẹ (Subtle Pop)")
         }
     }
 }

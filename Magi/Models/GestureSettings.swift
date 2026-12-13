@@ -3,6 +3,61 @@ import Foundation
 import ServiceManagement
 import os
 
+enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
+    case system
+    case vietnamese = "vi"
+    case english = "en"
+
+    var id: String { rawValue }
+
+    var locale: Locale {
+        switch self {
+        case .system:
+            return .autoupdatingCurrent
+        case .vietnamese:
+            return Locale(identifier: "vi")
+        case .english:
+            return Locale(identifier: "en")
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .system:
+            return AppLanguage.localized("Theo hệ thống")
+        case .vietnamese:
+            return "Tiếng Việt"
+        case .english:
+            return "English"
+        }
+    }
+
+    var appleLanguagesValue: [String]? {
+        switch self {
+        case .system:
+            return nil
+        case .vietnamese:
+            return ["vi"]
+        case .english:
+            return ["en"]
+        }
+    }
+
+    private static let activeLocaleLock = OSAllocatedUnfairLock<Locale>(initialState: .autoupdatingCurrent)
+
+    static var activeLocale: Locale {
+        activeLocaleLock.withLock { $0 }
+    }
+
+    static func setActiveLanguage(_ language: AppLanguage) {
+        activeLocaleLock.withLock { $0 = language.locale }
+    }
+
+    static func localized(_ key: String.LocalizationValue) -> String {
+        String(localized: key, bundle: .main, locale: activeLocale)
+    }
+}
+
 enum SideClickSplitPreset: Double, CaseIterable, Identifiable, Sendable {
     case balanced50 = 0.50
     case ergonomic56 = 0.56
@@ -32,20 +87,20 @@ enum SensitivityPreset: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .light: return String(localized: "Nhạy cao")
-        case .balanced: return String(localized: "Cân bằng")
-        case .strict: return String(localized: "Chặt")
+        case .light: return AppLanguage.localized("Nhạy cao")
+        case .balanced: return AppLanguage.localized("Cân bằng")
+        case .strict: return AppLanguage.localized("Chặt")
         }
     }
 
     var subtitle: String {
         switch self {
         case .light:
-            return String(localized: "Nhận thao tác nhanh hơn với lực chạm nhẹ và quãng vuốt ngắn.")
+            return AppLanguage.localized("Nhận thao tác nhanh hơn với lực chạm nhẹ và quãng vuốt ngắn.")
         case .balanced:
-            return String(localized: "Cân bằng tốc độ nhận diện và khả năng tránh thao tác nhầm.")
+            return AppLanguage.localized("Cân bằng tốc độ nhận diện và khả năng tránh thao tác nhầm.")
         case .strict:
-            return String(localized: "Cần thao tác rõ ràng hơn, phù hợp khi thường đặt nhiều ngón lên chuột.")
+            return AppLanguage.localized("Cần thao tác rõ ràng hơn, phù hợp khi thường đặt nhiều ngón lên chuột.")
         }
     }
 
@@ -292,6 +347,7 @@ final class GestureSettings: ObservableObject {
     @Published private(set) var magicMouseCursorSpeedEnabled: Bool
     @Published private(set) var magicMouseCursorSpeed: Double
     @Published private(set) var isMagicMouseCursorSpeedApplied: Bool = false
+    @Published private(set) var isOtherMouseActive: Bool = false
     @Published var cursorTrackingSpeedError: String?
 
     // MARK: - Middle Click
@@ -374,6 +430,19 @@ final class GestureSettings: ObservableObject {
     @Published private(set) var actionOverrides: [RecognizedGesture: GestureAction]
 
     // MARK: - System
+    @Published var appLanguage: AppLanguage {
+        didSet {
+            guard appLanguage != oldValue else { return }
+            defaults.set(appLanguage.rawValue, forKey: "appLanguage")
+            if let languages = appLanguage.appleLanguagesValue {
+                defaults.set(languages, forKey: "AppleLanguages")
+            } else {
+                defaults.removeObject(forKey: "AppleLanguages")
+            }
+            AppLanguage.setActiveLanguage(appLanguage)
+            onLanguageChanged?()
+        }
+    }
     @Published var hasCompletedOnboarding: Bool {
         didSet {
             guard hasCompletedOnboarding != oldValue else { return }
@@ -384,6 +453,7 @@ final class GestureSettings: ObservableObject {
     @Published var launchAtLoginError: String?
 
     var onDeviceFilterChanged: (() -> Void)?
+    var onLanguageChanged: (() -> Void)?
 
     // MARK: - Quick Group Computed Bindings
     var isMiddleClickGroupEnabled: Bool {
@@ -428,6 +498,24 @@ final class GestureSettings: ObservableObject {
             twoFingerPinchZoom = newValue
             threeFingerPinchDesktopApps = newValue
         }
+    }
+
+    var hasAnyGestureEnabled: Bool {
+        isMiddleClickGroupEnabled ||
+        isTapToClickGroupEnabled ||
+        isSwipeGroupEnabled ||
+        isPinchGroupEnabled
+    }
+
+    /// Cursor speed uses IOKit HID directly and does not require Accessibility.
+    /// Only gesture actions and headphone click sound require Accessibility permission.
+    var requiresAccessibility: Bool {
+        isEnabled && (hasAnyGestureEnabled || headphoneClickSoundEnabled)
+    }
+
+    /// True when either gesture handling or dedicated Magic Mouse cursor speed is active.
+    var isAnyFeatureActive: Bool {
+        (isEnabled && (hasAnyGestureEnabled || headphoneClickSoundEnabled)) || magicMouseCursorSpeedEnabled
     }
 
     init(
@@ -499,9 +587,7 @@ final class GestureSettings: ObservableObject {
         let storedMagicMouseSpeed: Double
         if defaults.object(forKey: "magicMouseCursorSpeed") != nil {
             let raw = defaults.double(forKey: "magicMouseCursorSpeed")
-            storedMagicMouseSpeed = raw.isFinite
-                ? min(max(raw, SystemCursorSpeedController.range.lowerBound), SystemCursorSpeedController.range.upperBound)
-                : SystemCursorSpeedController.defaultSpeed
+            storedMagicMouseSpeed = SystemCursorSpeedController.normalizeSpeed(raw)
         } else {
             storedMagicMouseSpeed = SystemCursorSpeedController.defaultSpeed
         }
@@ -531,6 +617,10 @@ final class GestureSettings: ObservableObject {
         self.twoFingerPinchZoom = initial2FPinch
         self.threeFingerPinchDesktopApps = initial3FPinch
         self.actionOverrides = initialActionOverrides
+        let rawLanguage = defaults.string(forKey: "appLanguage") ?? AppLanguage.system.rawValue
+        let initialAppLanguage = AppLanguage(rawValue: rawLanguage) ?? .system
+        AppLanguage.setActiveLanguage(initialAppLanguage)
+        self.appLanguage = initialAppLanguage
         self.hasCompletedOnboarding = boolOrDefault("hasCompletedOnboarding", false)
 
         let initialSnapshot = SettingsSnapshot(
@@ -606,11 +696,7 @@ final class GestureSettings: ObservableObject {
     }
 
     func setMagicMouseCursorSpeed(_ speed: Double, persist: Bool = true) {
-        let safeSpeed = speed.isFinite ? speed : SystemCursorSpeedController.defaultSpeed
-        let boundedSpeed = min(
-            max(safeSpeed, SystemCursorSpeedController.range.lowerBound),
-            SystemCursorSpeedController.range.upperBound
-        )
+        let boundedSpeed = SystemCursorSpeedController.normalizeSpeed(speed)
         magicMouseCursorSpeed = boundedSpeed
         if persist {
             defaults.set(boundedSpeed, forKey: "magicMouseCursorSpeed")
@@ -628,12 +714,35 @@ final class GestureSettings: ObservableObject {
     }
 
     func stepMagicMouseCursorSpeed(by delta: Double) {
-        let stepped = ((magicMouseCursorSpeed + delta) * 10).rounded() / 10
+        let stepped = SystemCursorSpeedController.normalizeSpeed(magicMouseCursorSpeed + delta)
         setMagicMouseCursorSpeed(stepped, persist: true)
+    }
+
+    func disableAllGesturesForSpeedOnlyMode() {
+        isBatchUpdating = true
+        defer {
+            isBatchUpdating = false
+            syncSnapshot()
+        }
+        threeFingerTapMiddleClick = false
+        threeFingerClickMiddleClick = false
+        singleFingerCenterClick = false
+        singleFingerTapToClick = false
+        singleFingerSideClick = false
+        twoFingerTapRightClick = false
+        twoFingerSwipeNavigation = false
+        twoFingerLeftDrag = false
+        threeFingerSwipeSpaces = false
+        threeFingerSwipeUpMissionControl = false
+        threeFingerSwipeDownAppExpose = false
+        twoFingerPinchZoom = false
+        threeFingerPinchDesktopApps = false
+        headphoneClickSoundEnabled = false
     }
 
     private func syncCursorSpeedState() {
         isMagicMouseCursorSpeedApplied = magicMouseSpeedManager.isOverrideApplied
+        isOtherMouseActive = (magicMouseSpeedManager.activeMouseKind == .otherMouse)
         cursorTrackingSpeedError = magicMouseSpeedManager.lastError
     }
 

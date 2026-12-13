@@ -114,12 +114,20 @@ extension SettingsView {
                     if settings.magicMouseCursorSpeedEnabled {
                         HStack(spacing: 6) {
                             Circle()
-                                .fill(settings.isMagicMouseCursorSpeedApplied ? Color.green : Color.secondary.opacity(0.5))
+                                .fill(
+                                    settings.isMagicMouseCursorSpeedApplied
+                                        ? Color.green
+                                        : (settings.isOtherMouseActive ? Color.orange : Color.secondary.opacity(0.5))
+                                )
                                 .frame(width: 7, height: 7)
                             Text(
                                 settings.isMagicMouseCursorSpeedApplied
                                     ? "Đang áp dụng cho Magic Mouse."
-                                    : "Sẽ tự áp dụng khi bạn di chuyển Magic Mouse."
+                                    : (
+                                        settings.isOtherMouseActive
+                                            ? "Tạm khôi phục tốc độ macOS khi dùng chuột khác."
+                                            : "Sẽ tự áp dụng khi bạn kết nối hoặc di chuyển Magic Mouse."
+                                    )
                             )
                             .font(.caption)
                             .foregroundStyle(.secondary)

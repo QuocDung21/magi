@@ -207,6 +207,100 @@ final class CursorSpeedSettingTests: XCTestCase {
         XCTAssertEqual(controller.speed, 1.4)
         XCTAssertNotNil(settings.cursorTrackingSpeedError)
     }
+
+    func testMagicMouseActivityHeartbeatSelfHealsSilentOSDriftWithoutCorruptingBaseline() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let controller = StubCursorSpeedController(speed: 1.5)
+        let monitor = StubMouseActivityMonitor(initiallyConnected: true)
+        let settings = GestureSettings(
+            defaults: defaults,
+            cursorSpeedController: controller,
+            mouseActivityMonitor: monitor
+        )
+
+        settings.startCursorSpeedManagement()
+        settings.setMagicMouseCursorSpeed(4.6)
+        settings.setMagicMouseCursorSpeedEnabled(true)
+        monitor.emitActivity(.magicMouse)
+        let writesBeforeHeartbeat = controller.writeCount
+        XCTAssertEqual(controller.speed, 4.6)
+
+        // Heartbeat with no drift should NOT perform redundant HID writes
+        monitor.emitActivity(.magicMouse)
+        XCTAssertEqual(controller.writeCount, writesBeforeHeartbeat)
+
+        // Simulate macOS silently resetting HID acceleration (e.g. after Bluetooth idle or lock/unlock)
+        controller.simulateExternalSystemSpeedChange(1.5)
+
+        // Next Magic Mouse activity heartbeat must detect drift and re-apply 4.6
+        monitor.emitActivity(.magicMouse)
+        XCTAssertTrue(settings.isMagicMouseCursorSpeedApplied)
+        XCTAssertEqual(controller.speed, 4.6)
+        XCTAssertEqual(controller.writeCount, writesBeforeHeartbeat + 1)
+
+        // Disabling must still restore original 1.5 baseline (not corrupted)
+        settings.setMagicMouseCursorSpeedEnabled(false)
+        XCTAssertEqual(controller.speed, 1.5)
+    }
+
+    func testSpeedNormalizationAvoidsFloatingPointDrift() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let controller = StubCursorSpeedController(speed: 1.5)
+        let monitor = StubMouseActivityMonitor(initiallyConnected: true)
+        let settings = GestureSettings(
+            defaults: defaults,
+            cursorSpeedController: controller,
+            mouseActivityMonitor: monitor
+        )
+
+        settings.startCursorSpeedManagement()
+        settings.setMagicMouseCursorSpeedEnabled(true)
+        settings.setMagicMouseCursorSpeed(3.0)
+        settings.stepMagicMouseCursorSpeed(by: 0.1)
+        settings.stepMagicMouseCursorSpeed(by: 0.1)
+        settings.stepMagicMouseCursorSpeed(by: 0.1)
+
+        XCTAssertEqual(settings.magicMouseCursorSpeed, 3.3, accuracy: 0.000001)
+        XCTAssertEqual(controller.speed, 3.3, accuracy: 0.000001)
+    }
+
+    func testSpeedOnlyModeDoesNotRequireAccessibilityAndTracksOtherMouseState() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let controller = StubCursorSpeedController(speed: 1.6)
+        let monitor = StubMouseActivityMonitor(initiallyConnected: true)
+        let settings = GestureSettings(
+            defaults: defaults,
+            cursorSpeedController: controller,
+            mouseActivityMonitor: monitor
+        )
+
+        settings.startCursorSpeedManagement()
+        settings.disableAllGesturesForSpeedOnlyMode()
+        settings.setMagicMouseCursorSpeed(4.4)
+        settings.setMagicMouseCursorSpeedEnabled(true)
+
+        XCTAssertFalse(settings.hasAnyGestureEnabled)
+        XCTAssertFalse(settings.requiresAccessibility)
+        XCTAssertTrue(settings.isAnyFeatureActive)
+        XCTAssertTrue(settings.isMagicMouseCursorSpeedApplied)
+        XCTAssertFalse(settings.isOtherMouseActive)
+
+        monitor.emitActivity(.otherMouse)
+        XCTAssertTrue(settings.isOtherMouseActive)
+        XCTAssertFalse(settings.isMagicMouseCursorSpeedApplied)
+        XCTAssertEqual(controller.speed, 1.6)
+
+        monitor.emitActivity(.magicMouse)
+        XCTAssertFalse(settings.isOtherMouseActive)
+        XCTAssertTrue(settings.isMagicMouseCursorSpeedApplied)
+        XCTAssertEqual(controller.speed, 4.4)
+    }
 }
 
 @MainActor

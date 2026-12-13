@@ -150,19 +150,19 @@ enum BuiltInGestureAction: String, CaseIterable, Codable, Identifiable, Sendable
 
     var title: String {
         switch self {
-        case .leftClick: return String(localized: "Nhấp trái")
-        case .rightClick: return String(localized: "Nhấp phải")
-        case .middleClick: return String(localized: "Nhấp giữa")
-        case .navigateBack: return String(localized: "Quay lại (⌘[)")
-        case .navigateForward: return String(localized: "Tiến tới (⌘])")
-        case .spaceLeft: return String(localized: "Desktop bên trái")
-        case .spaceRight: return String(localized: "Desktop bên phải")
-        case .missionControl: return String(localized: "Mission Control")
-        case .appExpose: return String(localized: "App Exposé")
-        case .zoomIn: return String(localized: "Phóng to (⌘+)")
-        case .zoomOut: return String(localized: "Thu nhỏ (⌘-)")
-        case .launchpad: return String(localized: "Mở Launchpad")
-        case .showDesktop: return String(localized: "Hiện Desktop")
+        case .leftClick: return AppLanguage.localized("Nhấp trái")
+        case .rightClick: return AppLanguage.localized("Nhấp phải")
+        case .middleClick: return AppLanguage.localized("Nhấp giữa")
+        case .navigateBack: return AppLanguage.localized("Quay lại (⌘[)")
+        case .navigateForward: return AppLanguage.localized("Tiến tới (⌘])")
+        case .spaceLeft: return AppLanguage.localized("Desktop bên trái")
+        case .spaceRight: return AppLanguage.localized("Desktop bên phải")
+        case .missionControl: return AppLanguage.localized("Mission Control")
+        case .appExpose: return AppLanguage.localized("App Exposé")
+        case .zoomIn: return AppLanguage.localized("Phóng to (⌘+)")
+        case .zoomOut: return AppLanguage.localized("Thu nhỏ (⌘-)")
+        case .launchpad: return AppLanguage.localized("Mở Launchpad")
+        case .showDesktop: return AppLanguage.localized("Hiện Desktop")
         }
     }
 }
@@ -179,7 +179,7 @@ enum GestureAction: Codable, Equatable, Hashable, Sendable {
         case .shortcut(let shortcut):
             return shortcut.displayString
         case .disabled:
-            return String(localized: "Không làm gì")
+            return AppLanguage.localized("Không làm gì")
         }
     }
 }

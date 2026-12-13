@@ -136,8 +136,8 @@ struct BatteryBadgeView: View {
 
     private var accessibilityText: String {
         if let level {
-            return String(localized: "Pin \(level)%")
+            return AppLanguage.localized("Pin \(level)%")
         }
-        return String(localized: "Pin không khả dụng")
+        return AppLanguage.localized("Pin không khả dụng")
     }
 }

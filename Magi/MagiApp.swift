@@ -19,6 +19,9 @@ final class AppState {
         let gestureEngine = GestureEngine(settings: gestureSettings)
         self.settings = gestureSettings
         self.engine = gestureEngine
+        self.settings.onLanguageChanged = { [weak self] in
+            self?.updateSettingsWindowTitle()
+        }
         self.resourceMonitor.setContextProvider { [weak gestureEngine] in
             gestureEngine?.diagnosticContext() ?? ResourceMonitor.DiagnosticContext()
         }
@@ -45,9 +48,7 @@ final class AppState {
             )
             let hostingController = NSHostingController(rootView: rootView)
             let window = NSWindow(contentViewController: hostingController)
-            window.title = AppEnvironment.current.isDev
-                ? String(localized: "Magi Dev — Cài đặt Magic Mouse")
-                : String(localized: "Magi — Cài đặt Magic Mouse")
+            window.title = currentSettingsWindowTitle()
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.setContentSize(NSSize(width: 860, height: 680))
             window.minSize = NSSize(width: 840, height: 650)
@@ -121,6 +122,16 @@ final class AppState {
         onboardingWindow?.close()
     }
 
+    private func currentSettingsWindowTitle() -> String {
+        AppEnvironment.current.isDev
+            ? AppLanguage.localized("Magi Dev — Cài đặt Magic Mouse")
+            : AppLanguage.localized("Magi — Cài đặt Magic Mouse")
+    }
+
+    private func updateSettingsWindowTitle() {
+        settingsWindow?.title = currentSettingsWindowTitle()
+    }
+
     private func updateVisualizerVisibility(closing closingWindow: NSWindow) {
         let settingsVisible = (settingsWindow != closingWindow) && (settingsWindow?.isVisible == true)
         let onboardingVisible = (onboardingWindow != closingWindow) && (onboardingWindow?.isVisible == true)
@@ -137,12 +148,12 @@ final class MagiAppDelegate: NSObject, NSApplicationDelegate {
         state.startResourceMonitoring()
         state.siblingMonitor.start()
 
-        // First launch: show interactive Onboarding; subsequent launches open Settings if Accessibility is missing
+        // First launch: show interactive Onboarding; subsequent launches open Settings only if Accessibility is needed and missing
         if !state.settings.hasCompletedOnboarding {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 state.showOnboardingWindow()
             }
-        } else if !state.engine.isAccessibilityGranted {
+        } else if state.settings.requiresAccessibility && !state.engine.isAccessibilityGranted {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 state.showSettingsWindow()
             }
@@ -182,11 +193,12 @@ struct MagiApp: App {
                     appState.showSettingsWindow()
                 }
             )
+            .environment(\.locale, settings.appLanguage.locale)
         } label: {
             if AppEnvironment.current.isDev {
-                Image(nsImage: MenuBarDevIcon.image(isEnabled: settings.isEnabled))
+                Image(nsImage: MenuBarDevIcon.image(isEnabled: settings.isAnyFeatureActive))
             } else {
-                Image(systemName: settings.isEnabled ? "computermouse.fill" : "computermouse")
+                Image(systemName: settings.isAnyFeatureActive ? "computermouse.fill" : "computermouse")
             }
         }
         .menuBarExtraStyle(.window)

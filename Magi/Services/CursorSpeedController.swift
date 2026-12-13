@@ -14,6 +14,14 @@ final class SystemCursorSpeedController: CursorSpeedControlling {
     nonisolated static let range: ClosedRange<Double> = 0.5...6.0
     nonisolated static let systemStandardMaxSpeed: Double = 3.0
     nonisolated static let defaultSpeed: Double = 3.0
+    nonisolated static let speedTolerance: Double = 0.02
+    nonisolated static let stepIncrement: Double = 0.1
+
+    nonisolated static func normalizeSpeed(_ speed: Double) -> Double {
+        let safe = speed.isFinite ? speed : defaultSpeed
+        let clamped = min(max(safe, range.lowerBound), range.upperBound)
+        return (clamped * 10.0).rounded() / 10.0
+    }
 
     private static let fixedPointScale: Double = 65_536.0
     private static let simpleClientType: Int32 = 4
@@ -123,11 +131,11 @@ enum CursorSpeedPreferenceError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .invalidSpeed:
-            return String(localized: "Giá trị tốc độ con trỏ không hợp lệ.")
+            return AppLanguage.localized("Giá trị tốc độ con trỏ không hợp lệ.")
         case .unavailable:
-            return String(localized: "Không thể kết nối hệ thống HID của macOS để điều chỉnh tốc độ con trỏ.")
+            return AppLanguage.localized("Không thể kết nối hệ thống HID của macOS để điều chỉnh tốc độ con trỏ.")
         case .writeFailed:
-            return String(localized: "Không thể áp dụng tốc độ con trỏ cho Magic Mouse.")
+            return AppLanguage.localized("Không thể áp dụng tốc độ con trỏ cho Magic Mouse.")
         }
     }
 }

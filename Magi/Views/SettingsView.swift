@@ -67,7 +67,7 @@ struct SettingsView: View {
                             siblingConflictCard
                         }
 
-                        if !engine.isAccessibilityGranted {
+                        if settings.requiresAccessibility && !engine.isAccessibilityGranted {
                             accessibilityCard
                         }
 
@@ -86,6 +86,7 @@ struct SettingsView: View {
             .frame(minWidth: 530)
         }
         .frame(minWidth: 840, minHeight: 650)
+        .environment(\.locale, settings.appLanguage.locale)
         .onAppear {
             engine.isVisualizerVisible = true
         }

@@ -5,12 +5,39 @@ extension SettingsView {
     // MARK: - Tab 3: System
     var systemTabContent: some View {
         VStack(alignment: .leading, spacing: 18) {
+            languageSettingsSection
             systemStatusSection
             resourceDiagnosticsSection
             startupSettingsSection
         }
         .onAppear {
             refreshResourceDiagnostics()
+        }
+    }
+
+    private var languageSettingsSection: some View {
+        SettingsSection(
+            title: "Ngôn ngữ",
+            description: "Chọn ngôn ngữ hiển thị cho Magi, áp dụng ngay lập tức không cần khởi động lại."
+        ) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ngôn ngữ giao diện")
+                        .font(.subheadline.weight(.medium))
+                    Text("Hỗ trợ Tiếng Việt, English hoặc tự động theo ngôn ngữ macOS.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Picker("", selection: $settings.appLanguage) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.title).tag(language)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .frame(width: 170)
+            }
         }
     }
 

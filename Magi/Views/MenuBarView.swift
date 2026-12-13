@@ -17,9 +17,11 @@ struct MenuBarView: View {
                 siblingConflictBanner
             }
 
-            if !engine.isAccessibilityGranted {
+            if settings.requiresAccessibility && !engine.isAccessibilityGranted {
                 accessibilityBanner
             }
+
+            cursorSpeedCard
 
             gestureCategoriesCard
 
@@ -206,6 +208,119 @@ struct MenuBarView: View {
         )
     }
 
+    // MARK: - Cursor Speed Quick Control Card
+    private var cursorSpeedCard: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(settings.magicMouseCursorSpeedEnabled ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06))
+                        .frame(width: 26, height: 26)
+
+                    Image(systemName: "gauge.with.dots.needle.67percent")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(settings.magicMouseCursorSpeedEnabled ? Color.accentColor : .secondary)
+                }
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Tốc độ con trỏ")
+                        .font(.system(size: 12.5, weight: .medium))
+                    Text(cursorSpeedStatusSubtitle)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 8)
+
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { settings.magicMouseCursorSpeedEnabled },
+                        set: { settings.setMagicMouseCursorSpeedEnabled($0) }
+                    )
+                )
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .labelsHidden()
+            }
+
+            if settings.magicMouseCursorSpeedEnabled {
+                HStack(spacing: 8) {
+                    Button {
+                        settings.stepMagicMouseCursorSpeed(by: -SystemCursorSpeedController.stepIncrement)
+                    } label: {
+                        Image(systemName: "minus")
+                            .font(.system(size: 10, weight: .semibold))
+                            .frame(width: 18, height: 18)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                    .disabled(settings.magicMouseCursorSpeed <= SystemCursorSpeedController.range.lowerBound + 0.001)
+
+                    Slider(
+                        value: Binding(
+                            get: { settings.magicMouseCursorSpeed },
+                            set: { settings.setMagicMouseCursorSpeed($0, persist: false) }
+                        ),
+                        in: SystemCursorSpeedController.range,
+                        step: SystemCursorSpeedController.stepIncrement,
+                        onEditingChanged: { isEditing in
+                            if !isEditing {
+                                settings.setMagicMouseCursorSpeed(settings.magicMouseCursorSpeed, persist: true)
+                            }
+                        }
+                    )
+                    .controlSize(.mini)
+
+                    Button {
+                        settings.stepMagicMouseCursorSpeed(by: SystemCursorSpeedController.stepIncrement)
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10, weight: .semibold))
+                            .frame(width: 18, height: 18)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                    .disabled(settings.magicMouseCursorSpeed >= SystemCursorSpeedController.range.upperBound - 0.001)
+
+                    Text(settings.magicMouseCursorSpeed.formatted(.number.precision(.fractionLength(1))))
+                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(
+                            settings.magicMouseCursorSpeed > SystemCursorSpeedController.systemStandardMaxSpeed
+                                ? Color.orange
+                                : Color.primary
+                        )
+                        .frame(width: 26, alignment: .trailing)
+                }
+                .padding(.top, 1)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.primary.opacity(0.05))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                )
+        )
+    }
+
+    private var cursorSpeedStatusSubtitle: LocalizedStringKey {
+        guard settings.magicMouseCursorSpeedEnabled else {
+            return "Tốc độ riêng, không cần quyền Trợ năng"
+        }
+        if settings.isMagicMouseCursorSpeedApplied {
+            return "Đang áp dụng cho Magic Mouse"
+        }
+        if settings.isOtherMouseActive {
+            return "Tạm khôi phục (đang dùng chuột khác)"
+        }
+        return "Chờ Magic Mouse kết nối"
+    }
+
     // MARK: - Grouped Gesture Categories Card
     private var gestureCategoriesCard: some View {
         VStack(spacing: 0) {
@@ -308,22 +423,22 @@ struct MenuBarView: View {
 
     // MARK: - Status Computed Helpers
     private var headerStatusText: LocalizedStringKey {
-        if !settings.isEnabled {
+        if !settings.isAnyFeatureActive {
             return "Đang tạm dừng"
         }
-        if !engine.isAccessibilityGranted {
+        if settings.requiresAccessibility && !engine.isAccessibilityGranted {
             return "Chờ cấp quyền Trợ năng"
         }
-        if engine.hasActiveTargetDevice {
+        if engine.hasActiveTargetDevice || settings.isMagicMouseCursorSpeedApplied {
             return "Đang hoạt động"
         }
         return "Đang chờ kết nối"
     }
 
     private var statusDotColor: Color {
-        if !settings.isEnabled { return .secondary.opacity(0.6) }
-        if !engine.isAccessibilityGranted { return .orange }
-        if engine.hasActiveTargetDevice { return .green }
+        if !settings.isAnyFeatureActive { return .secondary.opacity(0.6) }
+        if settings.requiresAccessibility && !engine.isAccessibilityGranted { return .orange }
+        if engine.hasActiveTargetDevice || settings.isMagicMouseCursorSpeedApplied { return .green }
         return .secondary.opacity(0.6)
     }
 

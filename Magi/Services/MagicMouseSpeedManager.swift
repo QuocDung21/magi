@@ -33,15 +33,23 @@ final class HIDMouseActivityMonitor: MouseActivityMonitoring {
     var onMagicMouseConnectionChanged: ((Bool) -> Void)?
     var onSystemDidWake: (() -> Void)?
 
+    private static let driftCheckIntervalSeconds: TimeInterval = 2.0
+
     private var hidManager: IOHIDManager?
-    private var wakeObserver: NSObjectProtocol?
+    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenUnlockObserver: NSObjectProtocol?
     private var wakeReapplyWorkItems: [DispatchWorkItem] = []
+    private var deviceKindCache: [ObjectIdentifier: MouseDeviceKind] = [:]
     private var lastReportedKind: MouseDeviceKind?
+    private var lastMagicMouseVerifyTime: TimeInterval = 0
     private var isStarted: Bool = false
 
     deinit {
-        if let wakeObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        for observer in workspaceObservers {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
+        if let screenUnlockObserver {
+            DistributedNotificationCenter.default().removeObserver(screenUnlockObserver)
         }
         if let hidManager {
             IOHIDManagerUnscheduleFromRunLoop(hidManager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
@@ -81,10 +89,13 @@ final class HIDMouseActivityMonitor: MouseActivityMonitoring {
             let element = IOHIDValueGetElement(value)
             let usagePage = IOHIDElementGetUsagePage(element)
             let usage = IOHIDElementGetUsage(element)
-            // Only react to pointer movement (GenericDesktop X/Y) or mouse buttons
+            // Only react to non-zero pointer movement (GenericDesktop X/Y) or active mouse button press.
+            // Filtering zero values prevents idle packets from wireless USB dongles (e.g. Logitech Bolt/Unifying)
+            // from falsely switching off Magic Mouse cursor speed.
             let isPointerMove = (usagePage == kHIDPage_GenericDesktop && (usage == kHIDUsage_GD_X || usage == kHIDUsage_GD_Y))
             let isButton = (usagePage == kHIDPage_Button)
             guard isPointerMove || isButton else { return }
+            guard IOHIDValueGetIntegerValue(value) != 0 else { return }
 
             let device = Unmanaged<IOHIDDevice>.fromOpaque(sender).takeUnretainedValue()
             let monitor = Unmanaged<HIDMouseActivityMonitor>.fromOpaque(context).takeUnretainedValue()
@@ -105,8 +116,25 @@ final class HIDMouseActivityMonitor: MouseActivityMonitoring {
         hidManager = manager
         isStarted = true
 
-        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didWakeNotification,
+        let workspaceNotifications: [Notification.Name] = [
+            NSWorkspace.didWakeNotification,
+            NSWorkspace.screensDidWakeNotification,
+            NSWorkspace.sessionDidBecomeActiveNotification
+        ]
+        workspaceObservers = workspaceNotifications.map { name in
+            NSWorkspace.shared.notificationCenter.addObserver(
+                forName: name,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.scheduleWakeNotifications()
+                }
+            }
+        }
+
+        screenUnlockObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.screenIsUnlocked"),
             object: nil,
             queue: .main
         ) { [weak self] _ in
@@ -122,11 +150,18 @@ final class HIDMouseActivityMonitor: MouseActivityMonitoring {
     func stop() {
         isStarted = false
         lastReportedKind = nil
+        lastMagicMouseVerifyTime = 0
+        deviceKindCache.removeAll()
         cancelPendingWakeNotifications()
 
-        if let wakeObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
-            self.wakeObserver = nil
+        for observer in workspaceObservers {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
+        workspaceObservers.removeAll()
+
+        if let screenUnlockObserver {
+            DistributedNotificationCenter.default().removeObserver(screenUnlockObserver)
+            self.screenUnlockObserver = nil
         }
 
         if let hidManager {
@@ -138,14 +173,38 @@ final class HIDMouseActivityMonitor: MouseActivityMonitoring {
 
     private func handleDeviceListChanged() {
         lastReportedKind = nil
+        lastMagicMouseVerifyTime = 0
+        deviceKindCache.removeAll()
         refreshConnectedMagicMouseState()
     }
 
     private func handleMouseInput(from device: IOHIDDevice) {
-        let kind: MouseDeviceKind = Self.isMagicMouse(device) ? .magicMouse : .otherMouse
-        guard kind != lastReportedKind else { return }
-        lastReportedKind = kind
-        onMouseActivity?(kind)
+        let deviceKey = ObjectIdentifier(device)
+        let kind: MouseDeviceKind
+        if let cached = deviceKindCache[deviceKey] {
+            kind = cached
+        } else {
+            let detected: MouseDeviceKind = Self.isMagicMouse(device) ? .magicMouse : .otherMouse
+            deviceKindCache[deviceKey] = detected
+            kind = detected
+        }
+
+        let now = ProcessInfo.processInfo.systemUptime
+        if kind != lastReportedKind {
+            lastReportedKind = kind
+            if kind == .magicMouse {
+                lastMagicMouseVerifyTime = now
+            }
+            onMouseActivity?(kind)
+            return
+        }
+
+        // Throttled drift-check heartbeat while using Magic Mouse so silent macOS HID resets
+        // (e.g. Bluetooth idle reconnect or System Settings changes) self-heal automatically.
+        if kind == .magicMouse, now - lastMagicMouseVerifyTime >= Self.driftCheckIntervalSeconds {
+            lastMagicMouseVerifyTime = now
+            onMouseActivity?(.magicMouse)
+        }
     }
 
     private func refreshConnectedMagicMouseState() {
@@ -284,8 +343,25 @@ final class MagicMouseSpeedManager {
         if kind == .magicMouse && !isMagicMouseConnected {
             isMagicMouseConnected = true
         }
-        guard previous != kind else { return }
-        reconcile(forceApply: false)
+        if previous != kind {
+            reconcile(forceApply: false)
+        } else if kind == .magicMouse {
+            verifyAppliedSpeedIfNeeded()
+        }
+    }
+
+    /// Verifies that live HID acceleration still matches `targetSpeed` and self-heals if macOS reset it.
+    func verifyAppliedSpeedIfNeeded() {
+        guard shouldApplyOverride else { return }
+        guard isOverrideApplied else {
+            reconcile(forceApply: true)
+            return
+        }
+        guard let actual = controller.currentSpeed() else { return }
+        if abs(actual - targetSpeed) > SystemCursorSpeedController.speedTolerance {
+            applyOverrideIfNeeded(force: true)
+            notifyStateChanged()
+        }
     }
 
     func handleMagicMouseConnectionChanged(_ connected: Bool) {
@@ -354,8 +430,7 @@ final class MagicMouseSpeedManager {
     }
 
     private func clampSpeed(_ speed: Double) -> Double {
-        let safe = speed.isFinite ? speed : SystemCursorSpeedController.defaultSpeed
-        return min(max(safe, SystemCursorSpeedController.range.lowerBound), SystemCursorSpeedController.range.upperBound)
+        SystemCursorSpeedController.normalizeSpeed(speed)
     }
 
     private func notifyStateChanged() {

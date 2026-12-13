@@ -43,7 +43,7 @@ struct GestureActionMenu: View {
                 } label: {
                     if case .shortcut(let existing) = currentAction {
                         Label(
-                            String(localized: "Phím tắt: \(existing.displayString)…"),
+                            AppLanguage.localized("Phím tắt: \(existing.displayString)…"),
                             systemImage: "keyboard"
                         )
                     } else {
