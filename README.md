@@ -49,7 +49,26 @@ Mọi cử chỉ đều có thể gán lại sang hành động có sẵn hoặc
 
 ## Cài đặt
 
-### Tải bản phát hành (Khuyến nghị)
+### Cài bằng Homebrew (Khuyến nghị)
+
+```bash
+brew install --cask quocdung21/tap/magi
+```
+
+Hoặc tap trước rồi cài:
+
+```bash
+brew tap quocdung21/tap
+brew install --cask magi
+```
+
+Cập nhật khi có bản mới:
+
+```bash
+brew upgrade --cask magi
+```
+
+### Tải thủ công từ GitHub Releases
 1. Tải tệp `.dmg` mới nhất tại trang [GitHub Releases](https://github.com/QuocDung21/magi/releases).
 2. Mở tệp `.dmg` và kéo **Magi.app** vào thư mục **Applications**.
 3. Nếu macOS báo ứng dụng từ nhà phát triển chưa xác định (bản beta chưa notarize), chạy lệnh sau một lần trong Terminal:
