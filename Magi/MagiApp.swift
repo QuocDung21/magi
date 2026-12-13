@@ -41,7 +41,6 @@ final class AppState {
                 settings: settings,
                 engine: engine,
                 resourceMonitor: resourceMonitor,
-                siblingMonitor: siblingMonitor,
                 onShowOnboarding: { [weak self] in
                     self?.showOnboardingWindow()
                 }
@@ -143,6 +142,7 @@ final class MagiAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         HotReloadSupport.loadIfAvailable()
         let state = AppState.shared
+        _ = AppSwitcherHUDController.shared
         state.engine.start()
         state.settings.startCursorSpeedManagement()
         state.startResourceMonitoring()
@@ -170,6 +170,7 @@ final class MagiAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        AppSwitcherHUDController.shared.forceReleaseOnTermination()
         AppState.shared.settings.stopCursorSpeedManagement()
         AppState.shared.engine.stop()
         AppState.shared.stopResourceMonitoring()
@@ -188,7 +189,6 @@ struct MagiApp: App {
             MenuBarView(
                 settings: settings,
                 engine: appState.engine,
-                siblingMonitor: appState.siblingMonitor,
                 onOpenSettings: {
                     appState.showSettingsWindow()
                 }

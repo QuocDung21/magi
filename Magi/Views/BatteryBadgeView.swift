@@ -99,7 +99,7 @@ struct BatteryBadgeView: View {
     private func labelView(fontSize: CGFloat) -> some View {
         Group {
             if let level {
-                Text("\(level)%")
+                Text(Double(level) / 100.0, format: .percent.precision(.fractionLength(0)))
             } else {
                 Text("—")
             }
@@ -136,7 +136,8 @@ struct BatteryBadgeView: View {
 
     private var accessibilityText: String {
         if let level {
-            return AppLanguage.localized("Pin \(level)%")
+            let percentText = (Double(level) / 100.0).formatted(.percent.precision(.fractionLength(0)))
+            return AppLanguage.localized("Pin \(percentText)")
         }
         return AppLanguage.localized("Pin không khả dụng")
     }

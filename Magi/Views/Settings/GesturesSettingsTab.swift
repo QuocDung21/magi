@@ -21,6 +21,7 @@ extension SettingsView {
             middleClickSection
             multiFingerSwipeSection
             pinchSection
+            customGesturesSection
         }
     }
 
@@ -135,14 +136,53 @@ extension SettingsView {
         ) {
             GestureToggleRow(
                 title: "Vuốt 2 ngón trái/phải",
-                subtitle: "Điều hướng lịch sử trong Safari, Chrome, Arc, Finder và Xcode hoặc gán phím tắt riêng.",
+                subtitle: "Chuyển Desktop khi toàn màn hình hoặc đổi ứng dụng (⌘Tab) khi cửa sổ thường. Vuốt 1 ngón vẫn dùng Quay lại / Tiến tới mặc định của macOS.",
                 preview: .twoFingerNavigation,
                 onPreviewHover: previewHoverHandler(for: .twoFingerNavigation),
                 isOn: $settings.twoFingerSwipeNavigation
             ) {
-                HStack(spacing: 12) {
-                    GestureActionMenu(label: "Trái:", gesture: .swipe2FBack, settings: settings)
-                    GestureActionMenu(label: "Phải:", gesture: .swipe2FForward, settings: settings)
+                VStack(alignment: .leading, spacing: 8) {
+                    let isSmartDesktopMode =
+                        settings.action(for: .swipe2FBack) == .builtIn(.smartSpaceLeft) &&
+                        settings.action(for: .swipe2FForward) == .builtIn(.smartSpaceRight)
+                    let isAlwaysSpaceMode =
+                        settings.action(for: .swipe2FBack) == .builtIn(.spaceLeft) &&
+                        settings.action(for: .swipe2FForward) == .builtIn(.spaceRight)
+
+                    HStack(spacing: 8) {
+                        Button {
+                            settings.setAction(.builtIn(.smartSpaceLeft), for: .swipe2FBack)
+                            settings.setAction(.builtIn(.smartSpaceRight), for: .swipe2FForward)
+                        } label: {
+                            Text("Desktop / ⌘Tab thông minh")
+                                .font(.caption.weight(isSmartDesktopMode ? .semibold : .regular))
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(isSmartDesktopMode ? .accentColor : .secondary)
+                        .controlSize(.small)
+
+                        Button {
+                            settings.setAction(.builtIn(.spaceLeft), for: .swipe2FBack)
+                            settings.setAction(.builtIn(.spaceRight), for: .swipe2FForward)
+                        } label: {
+                            Text("Luôn chuyển Desktop")
+                                .font(.caption.weight(isAlwaysSpaceMode ? .semibold : .regular))
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(isAlwaysSpaceMode ? .accentColor : .secondary)
+                        .controlSize(.small)
+                    }
+
+                    if isSmartDesktopMode {
+                        Text("Khi cửa sổ đang toàn màn hình sẽ chuyển Desktop; khi cửa sổ thường sẽ đổi ứng dụng như ⌘Tab / ⌘⇧Tab.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    HStack(spacing: 12) {
+                        GestureActionMenu(label: "Trái:", gesture: .swipe2FBack, settings: settings)
+                        GestureActionMenu(label: "Phải:", gesture: .swipe2FForward, settings: settings)
+                    }
                 }
             }
             Divider()

@@ -30,7 +30,8 @@ final class GestureActionMappingTests: XCTestCase {
 
         let settings = GestureSettings(defaults: defaults)
         XCTAssertFalse(settings.hasAnyCustomAction)
-        XCTAssertEqual(settings.action(for: .swipe2FBack), .builtIn(.navigateBack))
+        XCTAssertEqual(settings.action(for: .swipe2FBack), .builtIn(.smartSpaceLeft))
+        XCTAssertEqual(settings.action(for: .swipe2FForward), .builtIn(.smartSpaceRight))
 
         let cmdW = CustomShortcut(keyCode: 13, modifiers: CGEventFlags.maskCommand.rawValue)
         settings.setAction(.shortcut(cmdW), for: .swipe2FBack)
@@ -47,7 +48,7 @@ final class GestureActionMappingTests: XCTestCase {
         XCTAssertEqual(reloaded.action(for: .tapMiddleClick), .builtIn(.missionControl))
 
         // Setting back to default removes override
-        reloaded.setAction(.builtIn(.navigateBack), for: .swipe2FBack)
+        reloaded.setAction(.builtIn(.smartSpaceLeft), for: .swipe2FBack)
         XCTAssertFalse(reloaded.isActionCustomized(for: .swipe2FBack))
         XCTAssertTrue(reloaded.hasAnyCustomAction)
 
@@ -85,6 +86,59 @@ final class GestureActionMappingTests: XCTestCase {
         XCTAssertEqual(recorder.recorded.count, 1)
         XCTAssertEqual(recorder.recorded.first?.0, .tapMiddleClick)
         XCTAssertEqual(recorder.recorded.first?.1, .shortcut(cmdT))
+    }
+
+    func testSmartSpaceActionResolvesToSpaceWhenFullscreenAndCommandTabWhenWindowed() {
+        XCTAssertEqual(
+            ActionExecutor.resolveSmartAction(.smartSpaceLeft, isFrontmostFullscreen: true),
+            .spaceLeft
+        )
+        XCTAssertEqual(
+            ActionExecutor.resolveSmartAction(.smartSpaceRight, isFrontmostFullscreen: true),
+            .spaceRight
+        )
+        XCTAssertEqual(
+            ActionExecutor.resolveSmartAction(.smartSpaceLeft, isFrontmostFullscreen: false),
+            .switchAppPrevious
+        )
+        XCTAssertEqual(
+            ActionExecutor.resolveSmartAction(.smartSpaceRight, isFrontmostFullscreen: false),
+            .switchAppNext
+        )
+        XCTAssertEqual(
+            ActionExecutor.resolveSmartAction(.navigateBack, isFrontmostFullscreen: false),
+            .navigateBack
+        )
+    }
+
+    func testTwoFingerSwipeForwardsSmartSpaceActionsToExecutor() {
+        let (defaults, suiteName) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settings = GestureSettings(defaults: defaults)
+        settings.naturalSwipeDirection = true
+
+        let recorder = ActionRecordingExecutor()
+        let engine = GestureEngine(settings: settings, actionExecutor: recorder)
+
+        var time: Double = 20.0
+        let dt = 1.0 / 120.0
+        // Swipe 2 fingers to the left (dx < 0) with naturalSwipeDirection == true -> .swipe2FForward (default .smartSpaceRight)
+        for step in 0..<18 {
+            let offset = -Float(step) * 0.02
+            let contacts = [
+                TouchStreamFixture.touch(id: 1, x: 0.55 + offset, y: 0.55, size: 0.75),
+                TouchStreamFixture.touch(id: 2, x: 0.72 + offset, y: 0.55, size: 0.75)
+            ]
+            engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: contacts, timestamp: time)
+            time += dt
+        }
+        engine.simulateTouchFrame(device: TouchStreamFixture.magicMouseDevice, touches: [], timestamp: time)
+
+        XCTAssertEqual(recorder.recorded.count, 1)
+        XCTAssertEqual(recorder.recorded.first?.0, .swipe2FForward)
+        let effectiveAction = recorder.recorded.first?.1 ?? recorder.recorded.first?.0.defaultAction
+        XCTAssertEqual(effectiveAction, .builtIn(.smartSpaceRight))
     }
 }
 

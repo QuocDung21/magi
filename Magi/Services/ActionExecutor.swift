@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import CoreFoundation
 import CoreGraphics
 import Darwin
@@ -7,12 +8,15 @@ import Foundation
 protocol GestureActionPerforming: Sendable {
     func perform(_ gesture: RecognizedGesture)
     func perform(_ gesture: RecognizedGesture, action: GestureAction?)
+    func performAction(_ action: GestureAction)
 }
 
 extension GestureActionPerforming {
     func perform(_ gesture: RecognizedGesture, action: GestureAction?) {
         perform(gesture)
     }
+
+    func performAction(_ action: GestureAction) {}
 }
 
 final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
@@ -21,6 +25,7 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
     private typealias FnCoreDockSendNotification = @convention(c) (CFString, UnsafeMutableRawPointer?) -> OSStatus
 
     private let executionQueue = DispatchQueue(label: "com.sasuke.Magi.ActionExecutor", qos: .userInteractive)
+    private let fullscreenDetector: @Sendable () -> Bool
     private var fnCoreDockSendNotification: FnCoreDockSendNotification?
     private var appServicesHandle: UnsafeMutableRawPointer?
 
@@ -30,7 +35,8 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
     private var lastClickButton: CGMouseButton = .left
     private var currentClickState: Int64 = 1
 
-    init() {
+    init(fullscreenDetector: @escaping @Sendable () -> Bool = ActionExecutor.detectFrontmostWindowFullscreen) {
+        self.fullscreenDetector = fullscreenDetector
         let path = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
         if let handle = dlopen(path, RTLD_LAZY) {
             appServicesHandle = handle
@@ -56,6 +62,12 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
         }
     }
 
+    func performAction(_ action: GestureAction) {
+        executionQueue.async { [weak self] in
+            self?.executeAction(action, sourceGesture: nil)
+        }
+    }
+
     private func executeNow(_ gesture: RecognizedGesture, action: GestureAction?) {
         switch gesture {
         case .clickThreeFingerMiddle, .clickCenterMiddle:
@@ -73,19 +85,48 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
 
         let effectiveAction = action ?? gesture.defaultAction
         guard let effectiveAction else { return }
+        executeAction(effectiveAction, sourceGesture: gesture)
+    }
 
-        switch effectiveAction {
+    private func executeAction(_ action: GestureAction, sourceGesture: RecognizedGesture?) {
+        switch action {
         case .disabled:
             return
         case .shortcut(let shortcut):
             postKeyCombo(keyCode: shortcut.keyCode, modifiers: shortcut.cgEventFlags)
+        case .openApp(let bundlePath, _):
+            openSystemApp(bundlePath)
+        case .openURL(let rawURL):
+            openExternalURL(rawURL)
         case .builtIn(let builtIn):
-            executeBuiltIn(builtIn, sourceGesture: gesture)
+            executeBuiltIn(builtIn, sourceGesture: sourceGesture)
         }
     }
 
-    private func executeBuiltIn(_ action: BuiltInGestureAction, sourceGesture: RecognizedGesture) {
+    static func resolveSmartAction(
+        _ action: BuiltInGestureAction,
+        isFrontmostFullscreen: Bool
+    ) -> BuiltInGestureAction {
         switch action {
+        case .smartSpaceLeft:
+            return isFrontmostFullscreen ? .spaceLeft : .switchAppPrevious
+        case .smartSpaceRight:
+            return isFrontmostFullscreen ? .spaceRight : .switchAppNext
+        default:
+            return action
+        }
+    }
+
+    private func executeBuiltIn(_ action: BuiltInGestureAction, sourceGesture: RecognizedGesture?) {
+        let resolvedAction: BuiltInGestureAction
+        switch action {
+        case .smartSpaceLeft, .smartSpaceRight:
+            resolvedAction = Self.resolveSmartAction(action, isFrontmostFullscreen: fullscreenDetector())
+        default:
+            resolvedAction = action
+        }
+
+        switch resolvedAction {
         case .leftClick:
             postMouseClick(button: .left, downType: .leftMouseDown, upType: .leftMouseUp)
 
@@ -110,6 +151,16 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
         case .spaceRight:
             // Control + Right Arrow (virtual key 124), or custom symbolic hotkey 81
             postSymbolicHotkeyOrFallback(hotkeyID: "81", fallbackKeyCode: 124, fallbackModifiers: .maskControl)
+
+        case .smartSpaceLeft, .smartSpaceRight:
+            // Already resolved above
+            break
+
+        case .switchAppPrevious:
+            postAppSwitch(reverse: true)
+
+        case .switchAppNext:
+            postAppSwitch(reverse: false)
 
         case .missionControl:
             if !sendDockNotification("com.apple.expose.awake") {
@@ -181,6 +232,12 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
         NSWorkspace.shared.openApplication(at: url, configuration: config, completionHandler: nil)
     }
 
+    private func openExternalURL(_ rawURL: String) {
+        let trimmed = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let url = URL(string: trimmed) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
     private func postMouseClick(button: CGMouseButton, downType: CGEventType, upType: CGEventType) {
         guard let source = CGEventSource(stateID: .hidSystemState) else { return }
         let location = CGEvent(source: nil)?.location ?? .zero
@@ -240,6 +297,36 @@ final class ActionExecutor: GestureActionPerforming, @unchecked Sendable {
         }
 
         postKeyCombo(keyCode: fallbackKeyCode, modifiers: fallbackModifiers)
+    }
+
+    static func detectFrontmostWindowFullscreen() -> Bool {
+        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else {
+            return false
+        }
+        let appElement = AXUIElementCreateApplication(pid)
+
+        var windowRef: CFTypeRef?
+        var status = AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &windowRef)
+        if status != .success || windowRef == nil {
+            status = AXUIElementCopyAttributeValue(appElement, kAXMainWindowAttribute as CFString, &windowRef)
+        }
+        guard status == .success, let rawWindow = windowRef, CFGetTypeID(rawWindow) == AXUIElementGetTypeID() else {
+            return false
+        }
+
+        let windowElement = unsafeDowncast(rawWindow as AnyObject, to: AXUIElement.self)
+        var fullScreenRef: CFTypeRef?
+        let fsStatus = AXUIElementCopyAttributeValue(windowElement, "AXFullScreen" as CFString, &fullScreenRef)
+        if fsStatus == .success, let boolNumber = fullScreenRef as? NSNumber {
+            return boolNumber.boolValue
+        }
+        return false
+    }
+
+    private func postAppSwitch(reverse: Bool) {
+        Task { @MainActor in
+            AppSwitcherHUDController.shared.step(reverse: reverse)
+        }
     }
 
     private static func isAnyMouseButtonPhysicallyPressed() -> Bool {

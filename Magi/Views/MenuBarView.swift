@@ -5,17 +5,12 @@ struct MenuBarView: View {
     @ObserveInjection private var forceRedraw
     @ObservedObject var settings: GestureSettings
     @ObservedObject var engine: GestureEngine
-    @ObservedObject var siblingMonitor: SiblingInstanceMonitor
     let onOpenSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             headerSection
             deviceStatusCard
-
-            if siblingMonitor.isSiblingRunning {
-                siblingConflictBanner
-            }
 
             if settings.requiresAccessibility && !engine.isAccessibilityGranted {
                 accessibilityBanner
@@ -142,39 +137,6 @@ struct MenuBarView: View {
     }
 
     // MARK: - Warning Banners
-    private var siblingConflictBanner: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Label("Đang chạy song song với \(siblingMonitor.siblingDisplayName)", systemImage: "exclamationmark.triangle.fill")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.orange)
-
-            Text("Chạy cùng lúc bản Dev và Release có thể gây nhân đôi thao tác chuột.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Button {
-                siblingMonitor.terminateSibling()
-            } label: {
-                Text("Thoát \(siblingMonitor.siblingDisplayName)")
-                    .font(.caption.weight(.medium))
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.orange)
-            .controlSize(.small)
-        }
-        .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.orange.opacity(0.10))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.orange.opacity(0.24), lineWidth: 0.5)
-                )
-        )
-    }
-
     private var accessibilityBanner: some View {
         VStack(alignment: .leading, spacing: 7) {
             Label("Cần cấp quyền Trợ năng", systemImage: "exclamationmark.shield.fill")

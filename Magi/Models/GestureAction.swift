@@ -139,6 +139,10 @@ enum BuiltInGestureAction: String, CaseIterable, Codable, Identifiable, Sendable
     case navigateForward
     case spaceLeft
     case spaceRight
+    case smartSpaceLeft
+    case smartSpaceRight
+    case switchAppPrevious
+    case switchAppNext
     case missionControl
     case appExpose
     case zoomIn
@@ -157,6 +161,10 @@ enum BuiltInGestureAction: String, CaseIterable, Codable, Identifiable, Sendable
         case .navigateForward: return AppLanguage.localized("Tiến tới (⌘])")
         case .spaceLeft: return AppLanguage.localized("Desktop bên trái")
         case .spaceRight: return AppLanguage.localized("Desktop bên phải")
+        case .smartSpaceLeft: return AppLanguage.localized("Desktop trái / ⌘⇧Tab thông minh")
+        case .smartSpaceRight: return AppLanguage.localized("Desktop phải / ⌘Tab thông minh")
+        case .switchAppPrevious: return AppLanguage.localized("Đổi ứng dụng trước (⌘⇧Tab)")
+        case .switchAppNext: return AppLanguage.localized("Đổi ứng dụng tiếp (⌘Tab)")
         case .missionControl: return AppLanguage.localized("Mission Control")
         case .appExpose: return AppLanguage.localized("App Exposé")
         case .zoomIn: return AppLanguage.localized("Phóng to (⌘+)")
@@ -170,6 +178,8 @@ enum BuiltInGestureAction: String, CaseIterable, Codable, Identifiable, Sendable
 enum GestureAction: Codable, Equatable, Hashable, Sendable {
     case builtIn(BuiltInGestureAction)
     case shortcut(CustomShortcut)
+    case openApp(bundlePath: String, displayName: String)
+    case openURL(String)
     case disabled
 
     var displayTitle: String {
@@ -178,6 +188,10 @@ enum GestureAction: Codable, Equatable, Hashable, Sendable {
             return action.title
         case .shortcut(let shortcut):
             return shortcut.displayString
+        case .openApp(_, let displayName):
+            return displayName
+        case .openURL(let urlString):
+            return urlString
         case .disabled:
             return AppLanguage.localized("Không làm gì")
         }

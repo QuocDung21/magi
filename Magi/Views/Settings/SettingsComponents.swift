@@ -232,7 +232,7 @@ struct HeadphoneClickSoundRow: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
 
-                        Text("\(Int((settings.headphoneClickSoundVolume * 100).rounded()))%")
+                        Text(settings.headphoneClickSoundVolume, format: .percent.precision(.fractionLength(0)))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .frame(width: 36, alignment: .trailing)

@@ -30,7 +30,6 @@ struct SettingsView: View {
     @ObservedObject var settings: GestureSettings
     @ObservedObject var engine: GestureEngine
     var resourceMonitor: ResourceMonitor? = nil
-    @ObservedObject var siblingMonitor: SiblingInstanceMonitor = SiblingInstanceMonitor()
     var onShowOnboarding: (() -> Void)? = nil
     @State private var selectedTab: SettingsTab = .gestures
     @State private var hoveredTab: SettingsTab?
@@ -63,10 +62,6 @@ struct SettingsView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        if siblingMonitor.isSiblingRunning {
-                            siblingConflictCard
-                        }
-
                         if settings.requiresAccessibility && !engine.isAccessibilityGranted {
                             accessibilityCard
                         }
@@ -325,42 +320,6 @@ struct SettingsView: View {
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color.primary.opacity(0.06))
-        )
-    }
-
-    private var siblingConflictCard: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.title3)
-                .foregroundStyle(.orange)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Đang chạy song song với \(siblingMonitor.siblingDisplayName)")
-                    .font(.subheadline.weight(.semibold))
-                Text("Chạy cùng lúc bản Dev và Release có thể gây nhân đôi thao tác chuột.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer()
-
-            Button("Thoát \(siblingMonitor.siblingDisplayName)") {
-                siblingMonitor.terminateSibling()
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.orange)
-            .controlSize(.small)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.orange.opacity(0.10))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.orange.opacity(0.30), lineWidth: 0.75)
-                )
         )
     }
 

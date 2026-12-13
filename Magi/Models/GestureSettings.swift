@@ -130,9 +130,9 @@ enum SensitivityPreset: String, CaseIterable, Identifiable, Sendable {
 
     var twoFingerSwipeThreshold: Float {
         switch self {
-        case .light: return 0.18
-        case .balanced: return 0.23
-        case .strict: return 0.29
+        case .light: return 0.14
+        case .balanced: return 0.18
+        case .strict: return 0.24
         }
     }
 
@@ -185,8 +185,8 @@ enum RecognizedGesture: String, Codable, Hashable, Sendable {
     case tapMiddleClick = "Chạm 3 ngón → Nhấp giữa"
     case clickThreeFingerMiddle = "Bấm 3 ngón → Nhấp giữa"
     case clickCenterMiddle = "Bấm vùng giữa → Nhấp giữa"
-    case swipe2FBack = "Vuốt 2 ngón → Quay lại (⌘[)"
-    case swipe2FForward = "Vuốt 2 ngón → Tiến tới (⌘])"
+    case swipe2FBack = "Vuốt 2 ngón → Desktop bên trái / ⌘⇧Tab"
+    case swipe2FForward = "Vuốt 2 ngón → Desktop bên phải / ⌘Tab"
     case swipe3FSpaceLeft = "Vuốt 3 ngón → Desktop bên trái"
     case swipe3FSpaceRight = "Vuốt 3 ngón → Desktop bên phải"
     case swipe3FMissionControl = "Vuốt 3 ngón lên → Mission Control"
@@ -203,8 +203,8 @@ enum RecognizedGesture: String, Codable, Hashable, Sendable {
         case .tapLeftClick, .sideClickLeft: return "hand.point.up.left.fill"
         case .tapRightClick, .sideClickRight: return "hand.tap.fill"
         case .tapMiddleClick, .clickThreeFingerMiddle, .clickCenterMiddle: return "computermouse.fill"
-        case .swipe2FBack: return "chevron.backward.circle.fill"
-        case .swipe2FForward: return "chevron.forward.circle.fill"
+        case .swipe2FBack: return "arrow.left.to.line.compact"
+        case .swipe2FForward: return "arrow.right.to.line.compact"
         case .swipe3FSpaceLeft: return "arrow.left.to.line.compact"
         case .swipe3FSpaceRight: return "arrow.right.to.line.compact"
         case .swipe3FMissionControl: return "rectangle.3.group.fill"
@@ -225,8 +225,8 @@ enum RecognizedGesture: String, Codable, Hashable, Sendable {
         case .sideClickLeft: return .builtIn(.leftClick)
         case .sideClickRight: return .builtIn(.rightClick)
         case .tapMiddleClick: return .builtIn(.middleClick)
-        case .swipe2FBack: return .builtIn(.navigateBack)
-        case .swipe2FForward: return .builtIn(.navigateForward)
+        case .swipe2FBack: return .builtIn(.smartSpaceLeft)
+        case .swipe2FForward: return .builtIn(.smartSpaceRight)
         case .swipe3FSpaceLeft: return .builtIn(.spaceLeft)
         case .swipe3FSpaceRight: return .builtIn(.spaceRight)
         case .swipe3FMissionControl: return .builtIn(.missionControl)
@@ -279,6 +279,9 @@ struct SettingsSnapshot: Sendable {
 
     // Custom action overrides
     var actionOverrides: [RecognizedGesture: GestureAction]
+
+    // Custom recorded gestures (isolated feature)
+    var customGestures: [CustomGesture]
 }
 
 @MainActor
@@ -361,7 +364,7 @@ final class GestureSettings: ObservableObject {
 
     @Published var singleFingerCenterClick: Bool {
         didSet { save("singleFingerCenterClick", singleFingerCenterClick, oldValue: oldValue) }
-    }
+}
 
     // MARK: - Tap to Click
     @Published var singleFingerTapToClick: Bool {
@@ -428,6 +431,9 @@ final class GestureSettings: ObservableObject {
 
     // MARK: - Custom Action Mapping
     @Published private(set) var actionOverrides: [RecognizedGesture: GestureAction]
+
+    // MARK: - Custom Recorded Gestures (Isolated)
+    @Published private(set) var customGestures: [CustomGesture]
 
     // MARK: - System
     @Published var appLanguage: AppLanguage {
@@ -507,15 +513,19 @@ final class GestureSettings: ObservableObject {
         isPinchGroupEnabled
     }
 
+    var hasAnyEnabledCustomGesture: Bool {
+        customGestures.contains(where: \.isEnabled)
+    }
+
     /// Cursor speed uses IOKit HID directly and does not require Accessibility.
     /// Only gesture actions and headphone click sound require Accessibility permission.
     var requiresAccessibility: Bool {
-        isEnabled && (hasAnyGestureEnabled || headphoneClickSoundEnabled)
+        isEnabled && (hasAnyGestureEnabled || hasAnyEnabledCustomGesture || headphoneClickSoundEnabled)
     }
 
     /// True when either gesture handling or dedicated Magic Mouse cursor speed is active.
     var isAnyFeatureActive: Bool {
-        (isEnabled && (hasAnyGestureEnabled || headphoneClickSoundEnabled)) || magicMouseCursorSpeedEnabled
+        (isEnabled && (hasAnyGestureEnabled || hasAnyEnabledCustomGesture || headphoneClickSoundEnabled)) || magicMouseCursorSpeedEnabled
     }
 
     init(
@@ -582,6 +592,7 @@ final class GestureSettings: ObservableObject {
         let initial3FPinch = boolOrDefault("threeFingerPinchDesktopApps", true)
 
         let initialActionOverrides = Self.loadActionOverrides(from: defaults)
+        let initialCustomGestures = CustomGestureStore.load(from: defaults)
 
         let initialMagicMouseSpeedEnabled = boolOrDefault("magicMouseCursorSpeedEnabled", false)
         let storedMagicMouseSpeed: Double
@@ -617,6 +628,7 @@ final class GestureSettings: ObservableObject {
         self.twoFingerPinchZoom = initial2FPinch
         self.threeFingerPinchDesktopApps = initial3FPinch
         self.actionOverrides = initialActionOverrides
+        self.customGestures = initialCustomGestures
         let rawLanguage = defaults.string(forKey: "appLanguage") ?? AppLanguage.system.rawValue
         let initialAppLanguage = AppLanguage(rawValue: rawLanguage) ?? .system
         AppLanguage.setActiveLanguage(initialAppLanguage)
@@ -647,7 +659,8 @@ final class GestureSettings: ObservableObject {
             threeFingerSwipeDownAppExpose: initial3FExpose,
             twoFingerPinchZoom: initial2FPinch,
             threeFingerPinchDesktopApps: initial3FPinch,
-            actionOverrides: initialActionOverrides
+            actionOverrides: initialActionOverrides,
+            customGestures: initialCustomGestures
         )
         self.snapshotLock = OSAllocatedUnfairLock(initialState: initialSnapshot)
         self.launchAtLogin = (SMAppService.mainApp.status == .enabled)
@@ -781,6 +794,41 @@ final class GestureSettings: ObservableObject {
         syncSnapshot()
     }
 
+    // MARK: - Custom Gesture CRUD
+
+    func addCustomGesture(_ gesture: CustomGesture) {
+        customGestures.insert(gesture, at: 0)
+        CustomGestureStore.save(customGestures, to: defaults)
+        syncSnapshot()
+    }
+
+    func updateCustomGesture(_ gesture: CustomGesture) {
+        guard let idx = customGestures.firstIndex(where: { $0.id == gesture.id }) else { return }
+        customGestures[idx] = gesture
+        CustomGestureStore.save(customGestures, to: defaults)
+        syncSnapshot()
+    }
+
+    func toggleCustomGesture(id: UUID, isEnabled: Bool) {
+        guard let idx = customGestures.firstIndex(where: { $0.id == id }) else { return }
+        customGestures[idx].isEnabled = isEnabled
+        CustomGestureStore.save(customGestures, to: defaults)
+        syncSnapshot()
+    }
+
+    func setCustomGestureAction(_ action: GestureAction, for id: UUID) {
+        guard let idx = customGestures.firstIndex(where: { $0.id == id }) else { return }
+        customGestures[idx].action = action
+        CustomGestureStore.save(customGestures, to: defaults)
+        syncSnapshot()
+    }
+
+    func deleteCustomGesture(id: UUID) {
+        customGestures.removeAll { $0.id == id }
+        CustomGestureStore.save(customGestures, to: defaults)
+        syncSnapshot()
+    }
+
     func restoreRecommendedDefaults() {
         isBatchUpdating = true
         defer {
@@ -852,7 +900,8 @@ final class GestureSettings: ObservableObject {
             threeFingerSwipeDownAppExpose: threeFingerSwipeDownAppExpose,
             twoFingerPinchZoom: twoFingerPinchZoom,
             threeFingerPinchDesktopApps: threeFingerPinchDesktopApps,
-            actionOverrides: actionOverrides
+            actionOverrides: actionOverrides,
+            customGestures: customGestures
         )
         snapshotLock.withLock { $0 = updated }
     }

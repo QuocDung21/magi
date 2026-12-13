@@ -119,6 +119,13 @@ final class GestureEngine: ObservableObject {
         var maxSpreadDeltaInSession: Float = 0
         var gestureConsumed: Bool = false
         var didTriggerSteppedPinch: Bool = false
+
+        // Isolated custom gesture recording & post-session path buffer
+        var isRecordingCustomGesture: Bool = false
+        var recordingPeakFingerCount: Int = 0
+        var recordingPoints: [NormalizedTouchPoint] = []
+        var customPathFingerCount: Int = 0
+        var customPathPoints: [NormalizedTouchPoint] = []
         var hadPhysicalClick: Bool = false
         var cooldownUntil: Double = 0
 
@@ -162,6 +169,39 @@ final class GestureEngine: ObservableObject {
     }
 
     private let stateLock = OSAllocatedUnfairLock(initialState: RecognizerState())
+    private let recordingCallbacksLock = OSAllocatedUnfairLock<CustomGestureRecordingCallbacks>(initialState: CustomGestureRecordingCallbacks())
+
+    private struct CustomGestureRecordingCallbacks: Sendable {
+        var onLivePath: (@Sendable (_ fingerCount: Int, _ points: [NormalizedTouchPoint]) -> Void)?
+        var onCompleted: (@Sendable (_ fingerCount: Int, _ points: [NormalizedTouchPoint]) -> Void)?
+    }
+
+    func startCustomGestureRecording(
+        onLivePath: @escaping @Sendable (_ fingerCount: Int, _ points: [NormalizedTouchPoint]) -> Void,
+        onCompleted: @escaping @Sendable (_ fingerCount: Int, _ points: [NormalizedTouchPoint]) -> Void
+    ) {
+        recordingCallbacksLock.withLock {
+            $0.onLivePath = onLivePath
+            $0.onCompleted = onCompleted
+        }
+        stateLock.withLock {
+            $0.isRecordingCustomGesture = true
+            $0.recordingPeakFingerCount = 0
+            $0.recordingPoints.removeAll(keepingCapacity: true)
+        }
+    }
+
+    func stopCustomGestureRecording() {
+        recordingCallbacksLock.withLock {
+            $0.onLivePath = nil
+            $0.onCompleted = nil
+        }
+        stateLock.withLock {
+            $0.isRecordingCustomGesture = false
+            $0.recordingPeakFingerCount = 0
+            $0.recordingPoints.removeAll(keepingCapacity: true)
+        }
+    }
     private var permissionPollTask: Task<Void, Never>?
 
     init(
@@ -492,6 +532,10 @@ final class GestureEngine: ObservableObject {
         }
         let sampledCursor = needsCursorSample ? cursorLocationProvider() : .zero
 
+        var matchedCustomGesture: CustomGesture?
+        var recordingLiveUpdate: (Int, [NormalizedTouchPoint])?
+        var recordingCompleted: (Int, [NormalizedTouchPoint])?
+
         let (triggeredGesture, shouldScheduleFlush) = stateLock.withLock { state -> (RecognizedGesture?, Bool) in
             // Scope active touch sessions to a single device so interleaved frames
             // from a second eligible device (e.g. Trackpad + Magic Mouse) cannot corrupt state.
@@ -590,6 +634,36 @@ final class GestureEngine: ObservableObject {
                 return finish(nil)
             }
 
+            // Isolated Custom Gesture Recording Mode: captures raw touch path without triggering any built-in gestures
+            if state.isRecordingCustomGesture {
+                if activeContacts.isEmpty {
+                    if !state.recordingPoints.isEmpty {
+                        recordingCompleted = (state.recordingPeakFingerCount, state.recordingPoints)
+                        state.recordingPeakFingerCount = 0
+                        state.recordingPoints.removeAll(keepingCapacity: true)
+                    }
+                    return finish(nil)
+                }
+
+                let c = centroid(of: activeContacts)
+                let pt = NormalizedTouchPoint(x: Double(c.x), y: Double(c.y))
+                if activeContacts.count > state.recordingPeakFingerCount {
+                    state.recordingPeakFingerCount = activeContacts.count
+                    state.recordingPoints.removeAll(keepingCapacity: true)
+                    state.recordingPoints.append(pt)
+                } else if activeContacts.count == state.recordingPeakFingerCount {
+                    if let last = state.recordingPoints.last {
+                        if hypot(pt.x - last.x, pt.y - last.y) >= 0.008, state.recordingPoints.count < 160 {
+                            state.recordingPoints.append(pt)
+                        }
+                    } else {
+                        state.recordingPoints.append(pt)
+                    }
+                }
+                recordingLiveUpdate = (state.recordingPeakFingerCount, state.recordingPoints)
+                return finish(nil)
+            }
+
             if activeContacts.isEmpty {
                 var tapResult: RecognizedGesture?
                 if state.inSession {
@@ -603,6 +677,23 @@ final class GestureEngine: ObservableObject {
                     if tapResult == .tapLeftClick || tapResult == .sideClickLeft {
                         state.lastSingleFingerTapTime = timestamp
                     }
+
+                    // Isolated post-session custom gesture check:
+                    // Only runs if user has saved custom gestures AND no built-in gesture consumed this touch session.
+                    if tapResult == nil,
+                       !state.gestureConsumed,
+                       !state.hadPhysicalClick,
+                       !snapshot.customGestures.isEmpty,
+                       !state.customPathPoints.isEmpty {
+                        if let match = CustomGestureMatcher.bestMatch(
+                            rawPoints: state.customPathPoints,
+                            fingerCount: state.customPathFingerCount,
+                            candidates: snapshot.customGestures
+                        ) {
+                            matchedCustomGesture = match.gesture
+                        }
+                    }
+
                     resetSession(&state)
                 }
                 return finish(tapResult)
@@ -636,6 +727,25 @@ final class GestureEngine: ObservableObject {
 
             state.totalSessionFrames += 1
             state.peakFingerCount = max(state.peakFingerCount, activeContacts.count)
+
+            // Collect compact path only when user has saved custom gestures (zero overhead otherwise)
+            if !snapshot.customGestures.isEmpty, !state.gestureConsumed {
+                let c = centroid(of: activeContacts)
+                let pt = NormalizedTouchPoint(x: Double(c.x), y: Double(c.y))
+                if activeContacts.count > state.customPathFingerCount {
+                    state.customPathFingerCount = activeContacts.count
+                    state.customPathPoints.removeAll(keepingCapacity: true)
+                    state.customPathPoints.append(pt)
+                } else if activeContacts.count == state.customPathFingerCount {
+                    if let last = state.customPathPoints.last {
+                        if hypot(pt.x - last.x, pt.y - last.y) >= 0.008, state.customPathPoints.count < 128 {
+                            state.customPathPoints.append(pt)
+                        }
+                    } else {
+                        state.customPathPoints.append(pt)
+                    }
+                }
+            }
 
             if activeContacts.count == 2 {
                 state.twoFingerFrames += 1
@@ -880,10 +990,32 @@ final class GestureEngine: ObservableObject {
                     snapshot: snapshot,
                     timestamp: timestamp
                 )
+            } else if activeContacts.count == 1 && AppSwitcherHUDController.isHUDVisible {
+                let curCentroid = centroid(of: activeContacts)
+                let dx = curCentroid.x - state.anchorCentroid.x
+                let dy = curCentroid.y - state.anchorCentroid.y
+                if abs(dx) >= 0.10 && abs(dx) > abs(dy) * 1.25 {
+                    let stepReverse = (dx < 0)
+                    setAnchor(&state, contacts: activeContacts, timestamp: timestamp, cursor: cursorLocationProvider())
+                    state.cooldownUntil = timestamp + 0.14
+                    state.tapSuppressUntil = max(state.tapSuppressUntil, timestamp + 0.35)
+                    Task { @MainActor in
+                        AppSwitcherHUDController.shared.step(reverse: stepReverse)
+                    }
+                }
             }
 
             updatePreviousFramePositions(&state, contacts: activeContacts)
             return finish(recognized)
+        }
+
+        if let (fingers, livePoints) = recordingLiveUpdate {
+            let cb = recordingCallbacksLock.withLock { $0.onLivePath }
+            cb?(fingers, livePoints)
+        }
+        if let (fingers, finalPoints) = recordingCompleted {
+            let cb = recordingCallbacksLock.withLock { $0.onCompleted }
+            cb?(fingers, finalPoints)
         }
 
         if let triggeredGesture {
@@ -896,6 +1028,8 @@ final class GestureEngine: ObservableObject {
                 )
             }
             actionExecutor.perform(triggeredGesture, action: overrideAction)
+        } else if let matchedCustomGesture {
+            actionExecutor.performAction(matchedCustomGesture.action)
         }
 
         if shouldScheduleFlush {
@@ -975,6 +1109,8 @@ final class GestureEngine: ObservableObject {
         state.maxSpreadDeltaInSession = 0
         state.gestureConsumed = false
         state.didTriggerSteppedPinch = false
+        state.customPathFingerCount = 0
+        state.customPathPoints.removeAll(keepingCapacity: true)
         state.hadPhysicalClick = false
         state.anchorFingerCount = 0
         state.idleTwoFingerFrames = 0
@@ -1201,7 +1337,7 @@ final class GestureEngine: ObservableObject {
                v0x * v1x > 0 {
                 let dx = curCentroid.x - state.anchorCentroid.x
                 let dy = curCentroid.y - state.anchorCentroid.y
-                if abs(dx) >= snapshot.sensitivity.twoFingerSwipeThreshold && abs(dx) > abs(dy) * 1.85 {
+                if abs(dx) >= snapshot.sensitivity.twoFingerSwipeThreshold && abs(dx) > abs(dy) * 1.45 {
                     state.gestureConsumed = true
                     state.cooldownUntil = timestamp + 0.32
                     state.tapSuppressUntil = max(state.tapSuppressUntil, timestamp + Self.postGestureTapLockoutSeconds)

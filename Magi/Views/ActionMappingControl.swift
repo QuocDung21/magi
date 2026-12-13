@@ -112,7 +112,7 @@ struct GestureActionMenu: View {
     }
 }
 
-private struct ShortcutRecorderPopover: View {
+struct ShortcutRecorderPopover: View {
     let currentShortcut: CustomShortcut?
     let onRecord: (CustomShortcut) -> Void
     let onCancel: () -> Void
